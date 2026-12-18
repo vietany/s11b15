@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thí nghiệm mô phỏng hướng hoá</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #e8f3ec 0%, #f4f7f5 100%);
+      color: #1f2937;
+      overflow-x: hidden;
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+    .pill-btn {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .cursor-nutrient { cursor: crosshair; }
+    .cursor-toxin { cursor: crosshair; }
+    .cursor-erase { cursor: not-allowed; }
+
+    /* ---------- Double-Door Welcome Stage ---------- */
+    #intro-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #intro-stage.opened {
+      pointer-events: none;
+    }
+    .door {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50.2%;
+      transition: transform 1.15s cubic-bezier(0.76, 0, 0.24, 1);
+      will-change: transform;
+      overflow: hidden;
+    }
+    .door-left {
+      left: 0;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #065f46 100%);
+      border-right: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 10px 0 36px rgba(2, 44, 34, 0.35);
+    }
+    .door-right {
+      right: 0;
+      background: linear-gradient(225deg, #064e3b 0%, #047857 52%, #065f46 100%);
+      border-left: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: -10px 0 36px rgba(2, 44, 34, 0.35);
+    }
+    /* Subtle botanical architectural panels on the doors */
+    .door::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border-radius: 24px;
+      border: 1.5px solid rgba(209, 250, 229, 0.18);
+      pointer-events: none;
+    }
+    .door-handle {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 84px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fde68a 0%, #f59e0b 50%, #d97706 100%);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+    }
+    .door-left .door-handle { right: 18px; }
+    .door-right .door-handle { left: 18px; }
+
+    #intro-stage.opened .door-left {
+      transform: translateX(-102%);
+    }
+    #intro-stage.opened .door-right {
+      transform: translateX(102%);
+    }
+
+    #intro-card {
+      position: relative;
+      z-index: 62;
+      transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #intro-stage.opened #intro-card {
+      opacity: 0;
+      transform: scale(0.92) translateY(-10px);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.72), 0 0 18px rgba(16, 185, 129, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0), 0 0 26px rgba(16, 185, 129, 0.65); transform: scale(1.06); }
+    }
+    .reset-glow {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+      color: #ffffff !important;
+      animation: pulseGlow 1.35s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased flex flex-col items-center justify-center px-3 py-3 sm:px-5 sm:py-4">
+
+  <!-- Welcome Stage with Double Doors -->
+  <div id="intro-stage" aria-label="Màn chào hỏi">
+    <div class="door door-left">
+      <div class="door-handle"></div>
+    </div>
+    <div class="door door-right">
+      <div class="door-handle"></div>
+    </div>
+
+    <div id="intro-card" class="mx-4 max-w-md w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-emerald-100 p-6 sm:p-8 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-md">
+        🌱
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-950 tracking-tight leading-snug mb-3">
+        Thí nghiệm mô phỏng hướng hoá
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+        Các em hãy thêm <strong class="text-emerald-700">chất dinh dưỡng</strong> và <strong class="text-purple-700">chất độc</strong> để xem phản ứng của cây nhé!
+      </p>
+
+      <div class="flex items-center justify-center gap-4 mb-6 text-xs font-semibold">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Dinh dưỡng (hút rễ)
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Chất độc (né xa)
+        </span>
+      </div>
+
+      <button id="btn-start" type="button" class="pill-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-base font-bold shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2">
+        <span>Bắt đầu</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Simulation App -->
+  <div class="w-full max-w-5xl flex flex-col gap-3">
+    <!-- Minimal Header -->
+    <header class="glass rounded-2xl border border-white/80 shadow-sm px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+          🌱
+        </div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+          Thí nghiệm mô phỏng hướng hoá
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-help" type="button" class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 text-slate-700 text-xs font-semibold shadow-sm transition" title="Xem lại hướng dẫn">
+          Hướng dẫn
+        </button>
+        <button id="btn-sound" type="button" class="w-9 h-9 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 text-slate-700 flex items-center justify-center text-sm shadow-sm transition" title="Âm thanh">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Terrarium Stage -->
+    <main class="relative rounded-3xl overflow-hidden shadow-lg border border-white/90 bg-white">
+      <!-- Canvas -->
+      <div id="canvas-wrap" class="relative w-full h-[460px] sm:h-[540px] lg:h-[580px] select-none">
+        <canvas id="sim-canvas" class="w-full h-full cursor-nutrient"></canvas>
+        <div id="dead-overlay" class="hidden absolute inset-0 z-20 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center">
+          <button id="btn-dead-reset" type="button" class="pill-btn px-7 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white text-base font-bold shadow-2xl shadow-rose-900/40 border-2 border-white/40 flex items-center gap-2">
+            <span>↻</span>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimal Bottom Dock -->
+      <div class="bg-white/95 border-t border-slate-100 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- 2 Chemicals + Eraser -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button data-tool="nutrient" type="button" class="tool-btn pill-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold shadow-sm">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span>
+            <span>Dinh dưỡng</span>
+          </button>
+
+          <button data-tool="toxin" type="button" class="tool-btn pill-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-purple-300 text-xs sm:text-sm font-semibold">
+            <span class="w-3 h-3 rounded-full bg-purple-600 ring-2 ring-purple-200"></span>
+            <span>Chất độc</span>
+          </button>
+
+          <button data-tool="erase" type="button" class="tool-btn pill-btn flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-rose-300 text-sm" title="Xoá chất">
+            🧹
+          </button>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="btn-play" type="button" class="pill-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5">
+            <span id="play-icon">▶</span>
+            <span id="play-label">Mọc rễ</span>
+          </button>
+
+          <button id="btn-regrow" type="button" class="pill-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-base font-bold" title="Mọc lại rễ">
+            ↻
+          </button>
+
+          <button id="btn-clear" type="button" class="pill-btn h-9 sm:h-10 px-3 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold" title="Xoá đất & trồng lại">
+            <span>🗑</span>
+            <span id="clear-label" class="hidden sm:inline">Reset</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 max-w-sm w-full p-6 text-center">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-50 text-2xl flex items-center justify-center">📘</div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Hướng dẫn</h3>
+      <p class="text-sm text-slate-600 leading-relaxed mb-4">
+        Các em hãy thêm <strong class="text-emerald-700">chất dinh dưỡng</strong> và <strong class="text-purple-700">chất độc</strong> vào đất để xem phản ứng của cây nhé!
+      </p>
+      <div class="space-y-2 text-left text-xs text-slate-700 mb-5">
+        <div class="flex items-center gap-2.5 bg-emerald-50 rounded-xl px-3 py-2 border border-emerald-100">
+          <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+          <span><strong>Dinh dưỡng:</strong> rễ mọc cong về gần, cây lớn và ra hoa.</span>
+        </div>
+        <div class="flex items-center gap-2.5 bg-purple-50 rounded-xl px-3 py-2 border border-purple-100">
+          <span class="w-3 h-3 rounded-full bg-purple-600 shrink-0"></span>
+          <span><strong>Chất độc:</strong> rễ uốn né xa; trúng rễ sẽ tan đi; trúng gốc cây sẽ héo.</span>
+        </div>
+      </div>
+      <button id="help-close" type="button" class="pill-btn w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+        Đã hiểu
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Synthesized Audio (Web Audio API) ----------
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        unlock() {
+          if (!this.enabled) return;
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        tone(freq, dur = 0.08, type = 'sine', vol = 0.05, slideTo = null) {
+          if (!this.enabled || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+            g.gain.setValueAtTime(vol, now);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+          } catch (_) {}
+        }
+        openDoors() {
+          this.unlock();
+          this.tone(330, 0.25, 'sine', 0.06, 523);
+          setTimeout(() => this.tone(494, 0.3, 'triangle', 0.05, 659), 120);
+        }
+        place(kind) {
+          this.unlock();
+          if (kind === 'nutrient') this.tone(540, 0.09, 'triangle', 0.06, 760);
+          else if (kind === 'toxin') this.tone(210, 0.12, 'sawtooth', 0.035, 140);
+          else this.tone(300, 0.06, 'sine', 0.04, 180);
+        }
+        absorb() { this.tone(680, 0.11, 'sine', 0.032, 980); }
+        wilt() {
+          this.tone(240, 0.28, 'sawtooth', 0.05, 110);
+          setTimeout(() => this.tone(175, 0.36, 'sawtooth', 0.045, 78), 160);
+        }
+        blocked() {
+          this.tone(190, 0.09, 'triangle', 0.05, 150);
+        }
+      }
+      const sfx = new SoundFX();
+
+      // ---------- DOM ----------
+      const introStage = document.getElementById('intro-stage');
+      const btnStart = document.getElementById('btn-start');
+      const btnHelp = document.getElementById('btn-help');
+      const helpModal = document.getElementById('help-modal');
+      const helpClose = document.getElementById('help-close');
+      const deadOverlay = document.getElementById('dead-overlay');
+      const btnDeadReset = document.getElementById('btn-dead-reset');
+
+      const canvas = document.getElementById('sim-canvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvas-wrap');
+
+
+      const btnPlay = document.getElementById('btn-play');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const btnRegrow = document.getElementById('btn-regrow');
+      const btnClear = document.getElementById('btn-clear');
+      const clearLabel = document.getElementById('clear-label');
+      const btnSound = document.getElementById('btn-sound');
+
+      // ---------- World State ----------
+      let W = 900, H = 560, dpr = 1;
+      let soilY = 190;
+      let plantX = 450;
+
+      let activeTool = 'nutrient';
+      let isRunning = false;
+      let hasStarted = false;
+      let simTime = 0;
+      let lastFrame = 0;
+      let accum = 0;
+      let rafId = null;
+
+      let idCounter = 1;
+      let sources = [];     // {id, x, y, type: 'nutrient'|'toxin', radius, strength, absorbed}
+      let roots = [];       // {points, angle, baseWidth, depth, age, maxAge, branchTimer, seed, active, targetSourceId, arrived, tangentSide}
+      let particles = [];
+      let blockedPulse = null; // {x, y, r, life} when two toxins are placed too close
+      let soilNoise = [];
+      let grassBlades = [];
+
+      let plantHealth = 100;
+      let plantGrowth = 0.3;
+      let absorbedCount = 0;
+      let treeDead = false;
+      let deathProgress = 0; // 0 (healthy) -> 1 (fully wilted)
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const getToxinAvoidRadius = (s) => Math.max(54, s.radius * 0.72);
+
+      // ---------- Decor ----------
+      function initDecor() {
+        soilNoise = [];
+        const depth = H - soilY;
+        const count = Math.floor((W * depth) / 1700);
+        for (let i = 0; i < count; i++) {
+          const yNorm = Math.random();
+          soilNoise.push({
+            x: Math.random() * W,
+            y: soilY + 8 + yNorm * (depth - 14),
+            rx: 1 + Math.random() * (yNorm > 0.5 ? 4.5 : 2.8),
+            ry: 0.8 + Math.random() * 2.5,
+            rot: Math.random() * Math.PI,
+            alpha: 0.08 + Math.random() * 0.2,
+            color: Math.random() > 0.45 ? '#261409' : (Math.random() > 0.5 ? '#8f6342' : '#c09a75')
+          });
+        }
+
+        grassBlades = [];
+        const gCount = Math.floor(W / 11);
+        for (let i = 0; i < gCount; i++) {
+          grassBlades.push({
+            x: i * 11 + Math.random() * 7,
+            h: 6 + Math.random() * 11,
+            lean: (Math.random() - 0.5) * 7,
+            hue: Math.random() > 0.5 ? '#4d8a35' : '#65a33f',
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const oldW = W || rect.width;
+        const oldSoilY = soilY;
+        const oldDepth = Math.max(1, H - oldSoilY);
+
+        W = Math.max(300, Math.floor(rect.width));
+        H = Math.max(380, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        soilY = Math.round(H * 0.34);
+        plantX = Math.round(W * 0.5);
+        const newDepth = Math.max(1, H - soilY);
+
+        if (sources.length || roots.length) {
+          const sx = W / oldW;
+          const sy = newDepth / oldDepth;
+          sources.forEach(s => {
+            s.x = clamp(s.x * sx, 30, W - 30);
+            s.y = clamp(soilY + (s.y - oldSoilY) * sy, soilY + 26, H - 26);
+          });
+          roots.forEach(r => {
+            r.points.forEach(p => {
+              p.x *= sx;
+              p.y = soilY + (p.y - oldSoilY) * sy;
+            });
+          });
+        }
+
+        initDecor();
+        draw();
+      }
+
+      // ---------- Strong Nutrient Attraction + Circular Toxin Avoidance ----------
+      function getStrongNutrientPull(x, y) {
+        let fx = 0, fy = 0;
+        let maxInfluence = 0;
+        for (const s of sources) {
+          if (s.type !== 'nutrient') continue;
+          const dx = s.x - x;
+          const dy = s.y - y;
+          const dist = Math.hypot(dx, dy) + 0.001;
+          const range = s.radius * 3.1; // wide reach so roots strongly bend toward nutrients!
+          if (dist < range) {
+            const norm = dist / range;
+            const influence = Math.pow(1 - norm, 1.15) * s.strength * 2.4;
+            fx += (dx / dist) * influence * 2.2;
+            fy += (dy / dist) * influence * 2.2;
+            if (influence > maxInfluence) maxInfluence = influence;
+          }
+        }
+        return { fx, fy, maxInfluence };
+      }
+
+      function applyToxinTangentAvoidance(x, y, desiredAngle, baseBias = 1, rootAge = 0, rootSeed = 0) {
+        let hugging = false;
+        let pushX = 0, pushY = 0;
+
+        for (const s of sources) {
+          if (s.type !== 'toxin') continue;
+          // Organic wavering safe distance so the curve looks natural & wiggly, never like a compass circle
+          const wave = Math.sin(rootAge * 0.34 + rootSeed) * 14 + Math.cos(rootAge * 0.17 + s.id) * 9;
+          const safeR = getToxinAvoidRadius(s) + wave;
+          const dx = x - s.x;
+          const dy = y - s.y;
+          const dist = Math.hypot(dx, dy) + 0.001;
+
+          if (dist < safeR + 28) {
+            hugging = true;
+            const rx = dx / dist;
+            const ry = dy / dist;
+
+            // Two tangent options around toxin
+            const t1x = -ry, t1y = rx;
+            const t2x = ry, t2y = -rx;
+
+            const dirX = Math.cos(desiredAngle);
+            const dirY = Math.sin(desiredAngle);
+            const dot1 = t1x * dirX + t1y * dirY;
+            const dot2 = t2x * dirX + t2y * dirY;
+
+            let tx, ty;
+            if (Math.abs(dot1 - dot2) < 0.12) {
+              tx = baseBias >= 0 ? t1x : t2x;
+              ty = baseBias >= 0 ? t1y : t2y;
+            } else if (dot1 > dot2) {
+              tx = t1x; ty = t1y;
+            } else {
+              tx = t2x; ty = t2y;
+            }
+
+            // Gentle organic radial repulsion + slight tangent wobble
+            const radialPush = dist < safeR ? clamp((safeR - dist) / 22, 0, 1.35) : 0;
+            const blend = dist < safeR ? 0.95 : clamp((safeR + 28 - dist) / 28, 0, 0.9);
+            const wiggle = Math.sin(rootAge * 0.42 + rootSeed * 1.3) * 0.32;
+
+            pushX += (tx + rx * (radialPush + wiggle)) * blend * 2.1;
+            pushY += (ty + ry * (radialPush + wiggle)) * blend * 2.1;
+          }
+        }
+
+        if (hugging) {
+          return { angle: Math.atan2(pushY, pushX), hugging: true };
+        }
+        return { angle: desiredAngle, hugging: false };
+      }
+
+      function createRootChain(x, y, angle, baseWidth, depth, maxAge, targetSourceId = null) {
+        return {
+          points: [{ x, y, r: baseWidth, stressed: false }],
+          angle,
+          baseWidth,
+          depth,
+          age: 0,
+          maxAge,
+          branchTimer: depth === 0 ? 15 : (depth === 1 ? 26 : 999),
+          seed: Math.random() * 100,
+          active: true,
+          targetSourceId,
+          arrived: false,
+          tangentSide: Math.random() < 0.5 ? 1 : -1,
+          dying: false,
+          decay: 0,
+          hitToxinX: null,
+          hitToxinY: null
+        };
+      }
+
+      function hasSeekerFor(sourceId) {
+        return roots.some(r => r.targetSourceId === sourceId);
+      }
+
+      function spawnSeekerForNutrient(s) {
+        if (!s || s.type !== 'nutrient' || hasSeekerFor(s.id)) return;
+        const side = s.x >= plantX ? 1 : -1;
+        const startY = soilY + 12 + Math.min(34, Math.max(0, (s.y - soilY) * 0.16));
+        const startX = plantX + side * (4 + Math.random() * 4);
+        const initialAngle = Math.atan2(s.y - startY, s.x - startX) + side * 0.18;
+        const dist = Math.hypot(s.x - startX, s.y - startY);
+        const seeker = createRootChain(
+          startX,
+          startY,
+          initialAngle,
+          5.8,
+          1,
+          Math.max(140, Math.ceil(dist / 2.0) + 110),
+          s.id
+        );
+        seeker.tangentSide = side;
+        roots.push(seeker);
+      }
+
+      function ensureAllNutrientSeekers() {
+        sources.forEach(s => {
+          if (s.type === 'nutrient' && !hasSeekerFor(s.id)) {
+            spawnSeekerForNutrient(s);
+          }
+        });
+      }
+
+      function resetRoots() {
+        isRunning = false;
+        plantHealth = 100;
+        plantGrowth = 0.12;
+        absorbedCount = 0;
+        treeDead = false;
+        deathProgress = 0;
+        deadOverlay.classList.add('hidden');
+        
+        
+        particles = [];
+        sources.forEach(s => { s.absorbed = 0; });
+
+        roots = [
+          // Main taproot (rễ cọc)
+          createRootChain(plantX, soilY + 2, Math.PI / 2, 10.5, 0, 145),
+          // 2 delicate starter lateral roots
+          createRootChain(plantX - 5, soilY + 14, Math.PI / 2 + 0.56, 3.9, 1, 76),
+          createRootChain(plantX + 5, soilY + 14, Math.PI / 2 - 0.56, 3.9, 1, 76)
+        ];
+
+        // 1 strong winding root per nutrient cluster!
+        sources.filter(s => s.type === 'nutrient').forEach(spawnSeekerForNutrient);
+
+        // Pre-grow a tiny root crown
+        for (let k = 0; k < 4; k++) stepSimulation(true);
+
+        updatePlayUI();
+        draw();
+      }
+
+      function stepSimulation(silent = false) {
+        let activeCount = 0;
+        const maxRoots = 68;
+
+        for (let i = 0; i < roots.length; i++) {
+          const r = roots[i];
+          if (!r.active || r.dying) continue;
+          activeCount++;
+
+          const tip = r.points[r.points.length - 1];
+          const targetSource = r.targetSourceId ? sources.find(s => s.id === r.targetSourceId) : null;
+
+          // 1) Base intended angle with STRONG nutrient attraction
+          let desiredAngle = Math.PI / 2;
+          let wobbleAmp = 0.36;
+
+          if (targetSource && !r.arrived) {
+            const dx = targetSource.x - tip.x;
+            const dy = targetSource.y - tip.y;
+            const dist = Math.hypot(dx, dy);
+            desiredAngle = Math.atan2(dy, dx);
+            const distFade = clamp(dist / 110, 0.06, 1);
+            wobbleAmp = 0.42 * distFade;
+
+            if (dist < 15) {
+              r.arrived = true;
+              r.maxAge = Math.min(r.maxAge, r.age + 14);
+              // Lush feeding rootlets bursting around the nutrient pellet
+              if (roots.length < maxRoots - 4) {
+                for (let f = -1; f <= 1; f++) {
+                  const spread = f === 0 ? (Math.random() - 0.5) * 0.4 : f * (0.6 + Math.random() * 0.4);
+                  roots.push(createRootChain(
+                    tip.x, tip.y,
+                    r.angle + spread,
+                    2.7, 2, 24 + Math.floor(Math.random() * 14)
+                  ));
+                }
+              }
+            }
+          } else {
+            // Normal taproot & lateral roots ALSO feel a strong pull toward nearby nutrients!
+            const pull = getStrongNutrientPull(tip.x, tip.y);
+            const baseGy = r.depth === 0 ? 0.95 : 0.42;
+            const baseDirX = Math.cos(r.angle) * (r.depth === 0 ? 0.35 : 0.65) + pull.fx;
+            const baseDirY = Math.sin(r.angle) * (r.depth === 0 ? 0.35 : 0.65) + baseGy + pull.fy;
+            desiredAngle = Math.atan2(baseDirY, baseDirX);
+            wobbleAmp = r.depth === 0 ? 0.2 : 0.3;
+          }
+
+          // Smooth organic winding curve
+          desiredAngle += Math.sin(r.age * 0.27 + r.seed) * wobbleAmp;
+
+          // 2) Organic winding avoidance around any toxin zone
+          const avoid = applyToxinTangentAvoidance(tip.x, tip.y, desiredAngle, r.tangentSide, r.age, r.seed);
+          const finalTargetAngle = avoid.angle;
+
+          let diff = finalTargetAngle - r.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+
+          // Decisive steering toward nutrients & fluid organic curving around toxins
+          const maxTurn = avoid.hugging ? 0.34 : (targetSource ? 0.38 : (r.depth === 0 ? 0.22 : 0.28));
+          r.angle += clamp(diff, -maxTurn, maxTurn);
+
+          const stepLen = targetSource ? 3.85 : (r.depth === 0 ? 3.3 : (r.depth === 1 ? 2.75 : 2.15));
+          let nx = tip.x + Math.cos(r.angle) * stepLen;
+          let ny = tip.y + Math.sin(r.angle) * stepLen;
+
+          // Soft inner core protection ONLY around the actual toxin crystal (no stiff outer circle snap!)
+          for (const s of sources) {
+            if (s.type !== 'toxin') continue;
+            const coreR = 28;
+            const dx = nx - s.x;
+            const dy = ny - s.y;
+            const d = Math.hypot(dx, dy) + 0.001;
+            if (d < coreR) {
+              nx = s.x + (dx / d) * coreR;
+              ny = s.y + (dy / d) * coreR;
+            }
+          }
+
+          if (ny < soilY + 8) {
+            ny = soilY + 8;
+            r.angle = nx < plantX ? Math.PI * 0.72 : Math.PI * 0.28;
+          }
+          if (nx < 16 || nx > W - 16 || ny > H - 14) {
+            r.active = false;
+            continue;
+          }
+
+          r.age++;
+          r.branchTimer--;
+
+          const lifeProgress = r.age / r.maxAge;
+          const radius = Math.max(0.85, r.baseWidth * Math.pow(1 - lifeProgress * 0.82, 1.12));
+          r.points.push({ x: nx, y: ny, r: radius, stressed: avoid.hugging });
+
+          if (!silent) {
+            for (const s of sources) {
+              if (s.type !== 'nutrient') continue;
+              const d = Math.hypot(s.x - nx, s.y - ny);
+              if (d < 40 && Math.random() < 0.16) {
+                s.absorbed++;
+                absorbedCount++;
+                plantGrowth = Math.min(1, plantGrowth + 0.015);
+                plantHealth = Math.min(100, plantHealth + 0.5);
+                particles.push({
+                  x: s.x + (Math.random() - 0.5) * 14,
+                  y: s.y + (Math.random() - 0.5) * 14,
+                  tx: nx, ty: ny,
+                  color: '#6ee7b7',
+                  r: 1.8 + Math.random() * 1.9,
+                  life: 1
+                });
+                if (absorbedCount % 6 === 1) sfx.absorb();
+              }
+            }
+          }
+
+          // Sparse organic branching along roots
+          const canBranch = roots.length < maxRoots && r.depth < 2 && r.branchTimer <= 0 && lifeProgress < 0.78 && !avoid.hugging;
+          if (canBranch && Math.random() < (r.depth === 0 ? 0.14 : 0.065)) {
+            const side = Math.random() < 0.5 ? -1 : 1;
+            const spread = r.depth === 0 ? (0.55 + Math.random() * 0.42) : (0.5 + Math.random() * 0.4);
+            const childWidth = Math.max(1.6, radius * 0.55);
+            const childLife = r.depth === 0 ? (44 + Math.floor(Math.random() * 18)) : (24 + Math.floor(Math.random() * 12));
+            roots.push(createRootChain(nx, ny, r.angle + side * spread, childWidth, r.depth + 1, childLife));
+            r.branchTimer = r.depth === 0 ? 15 : 23;
+          }
+
+          if (r.age >= r.maxAge) {
+            r.active = false;
+          }
+        }
+
+        if (!silent) {
+          // Compute total living root biomass so above-ground tree matches its root system!
+          let rootPts = 0;
+          for (const rr of roots) {
+            if (!rr.dying) rootPts += rr.points.length;
+          }
+          const biomass = clamp((rootPts - 18) / 460 + absorbedCount * 0.016, 0, 1);
+          plantGrowth = Math.max(plantGrowth, Math.min(1, 0.08 + biomass * 0.92));
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life -= 0.03;
+            p.x += (p.tx - p.x) * 0.1;
+            p.y += (p.ty - p.y) * 0.1;
+            if (p.life <= 0) particles.splice(i, 1);
+          }
+
+          if (activeCount === 0 && isRunning) {
+            isRunning = false;
+            updatePlayUI();
+          }
+        }
+      }
+
+      // ---------- Dying Root Decay & Auto-Regrowth ----------
+      function updateDyingRoots(dt) {
+        let removedAny = false;
+        const toRegrow = [];
+
+        for (let i = roots.length - 1; i >= 0; i--) {
+          const r = roots[i];
+          if (!r.dying) continue;
+
+          // Blacken first (0 -> 0.55), then dissolve away (0.55 -> 1.0)
+          r.decay += dt * 0.78;
+
+          // Emit drifting charred/purple dissolve particles along the dying root
+          if (r.decay > 0.2 && r.points.length > 0 && Math.random() < 0.55) {
+            const pt = r.points[Math.floor(Math.random() * r.points.length)];
+            particles.push({
+              x: pt.x + (Math.random() - 0.5) * 6,
+              y: pt.y + (Math.random() - 0.5) * 6,
+              tx: pt.x + (Math.random() - 0.5) * 32,
+              ty: pt.y - 10 - Math.random() * 20,
+              color: r.decay < 0.55 ? '#2b1b24' : '#a855f7',
+              r: 1.6 + Math.random() * 2.1,
+              life: 0.75 + Math.random() * 0.25
+            });
+          }
+
+          if (r.decay >= 1.0) {
+            toRegrow.push({
+              depth: r.depth,
+              targetSourceId: r.targetSourceId,
+              side: r.tangentSide,
+              baseWidth: r.baseWidth
+            });
+            roots.splice(i, 1);
+            removedAny = true;
+          }
+        }
+
+        // Update dissolve particles smoothly even if normal growth is paused
+        if (particles.length && !isRunning) {
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life -= dt * 1.4;
+            p.x += (p.tx - p.x) * 0.08;
+            p.y += (p.ty - p.y) * 0.08;
+            if (p.life <= 0) particles.splice(i, 1);
+          }
+        }
+
+        // Smoothly wilt & droop the above-ground plant when killed at the collar
+        if (treeDead && deathProgress < 1) {
+          deathProgress = Math.min(1, deathProgress + dt * 0.62);
+        }
+
+        // Only regrow replacements if the tree itself is still alive!
+        if (removedAny && !treeDead) {
+          toRegrow.forEach(info => {
+            if (info.targetSourceId) {
+              const target = sources.find(s => s.id === info.targetSourceId && s.type === 'nutrient');
+              if (target) {
+                spawnSeekerForNutrient(target);
+                return;
+              }
+            }
+            if (info.depth === 0) {
+              // Regrow a fresh main taproot curving away from the toxin
+              const newTap = createRootChain(plantX, soilY + 2, Math.PI / 2, 10.5, 0, 145);
+              newTap.tangentSide = -info.side;
+              roots.push(newTap);
+            } else {
+              const sSide = info.side >= 0 ? 1 : -1;
+              const startX = plantX + sSide * 5;
+              const startY = soilY + 14;
+              const fresh = createRootChain(startX, startY, Math.PI / 2 - sSide * 0.52, Math.max(3.6, info.baseWidth * 0.9), 1, 82);
+              fresh.tangentSide = -sSide;
+              roots.push(fresh);
+            }
+          });
+          isRunning = true;
+          updatePlayUI();
+        }
+      }
+
+      // ---------- Drawing ----------
+      function drawSkyAndSoil() {
+        const sky = ctx.createLinearGradient(0, 0, 0, soilY);
+        sky.addColorStop(0, '#c8ebf8');
+        sky.addColorStop(0.55, '#e8f7f2');
+        sky.addColorStop(1, '#f7fbf2');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, soilY);
+
+        const sun = ctx.createRadialGradient(W * 0.84, soilY * 0.25, 8, W * 0.84, soilY * 0.25, 130);
+        sun.addColorStop(0, 'rgba(255, 245, 178, 0.88)');
+        sun.addColorStop(0.35, 'rgba(255, 240, 150, 0.24)');
+        sun.addColorStop(1, 'rgba(255, 240, 150, 0)');
+        ctx.fillStyle = sun;
+        ctx.beginPath();
+        ctx.arc(W * 0.84, soilY * 0.25, 130, 0, Math.PI * 2);
+        ctx.fill();
+
+        const soil = ctx.createLinearGradient(0, soilY, 0, H);
+        soil.addColorStop(0, '#4f3320');
+        soil.addColorStop(0.14, '#5e3d26');
+        soil.addColorStop(0.52, '#472c1a');
+        soil.addColorStop(1, '#2b1a10');
+        ctx.fillStyle = soil;
+        ctx.fillRect(0, soilY, W, H - soilY);
+
+        ctx.fillStyle = 'rgba(24, 13, 6, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(0, soilY + (H - soilY) * 0.38);
+        for (let x = 0; x <= W; x += 40) {
+          ctx.lineTo(x, soilY + (H - soilY) * 0.38 + Math.sin(x * 0.015) * 9);
+        }
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+
+        for (const n of soilNoise) {
+          ctx.save();
+          ctx.translate(n.x, n.y);
+          ctx.rotate(n.rot);
+          ctx.fillStyle = n.color;
+          ctx.globalAlpha = n.alpha;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, n.rx, n.ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+
+        const ridge = ctx.createLinearGradient(0, soilY - 6, 0, soilY + 12);
+        ridge.addColorStop(0, '#5a943c');
+        ridge.addColorStop(0.55, '#436e2b');
+        ridge.addColorStop(1, 'rgba(67, 110, 43, 0)');
+        ctx.fillStyle = ridge;
+        ctx.fillRect(0, soilY - 5, W, 17);
+
+        ctx.lineCap = 'round';
+        for (const g of grassBlades) {
+          const sway = Math.sin(simTime * 1.4 + g.phase) * 2.2;
+          ctx.strokeStyle = g.hue;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(g.x, soilY + 1);
+          ctx.quadraticCurveTo(g.x + g.lean * 0.4, soilY - g.h * 0.6, g.x + g.lean + sway, soilY - g.h);
+          ctx.stroke();
+        }
+      }
+
+      function drawFields() {
+        for (const s of sources) {
+          const pulse = 1 + 0.06 * Math.sin(simTime * 2.2 + s.id);
+          const r = s.radius * 1.42 * pulse;
+          const g = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, r);
+          if (s.type === 'nutrient') {
+            g.addColorStop(0, 'rgba(52, 211, 153, 0.44)');
+            g.addColorStop(0.45, 'rgba(16, 185, 129, 0.16)');
+            g.addColorStop(1, 'rgba(16, 185, 129, 0)');
+          } else {
+            g.addColorStop(0, 'rgba(192, 132, 252, 0.42)');
+            g.addColorStop(0.45, 'rgba(147, 51, 234, 0.17)');
+            g.addColorStop(1, 'rgba(147, 51, 234, 0)');
+          }
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+
+        }
+      }
+
+      function drawRealisticRoots() {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Helper to interpolate color toward charred black as root decays
+        function blackenColor(hex, amount) {
+          const v = parseInt(hex.slice(1), 16);
+          const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
+          const k = clamp(amount, 0, 1);
+          const nr = Math.round(r * (1 - k) + 22 * k);
+          const ng = Math.round(g * (1 - k) + 14 * k);
+          const nb = Math.round(b * (1 - k) + 20 * k);
+          return `rgb(${nr},${ng},${nb})`;
+        }
+
+        // Shadow pass
+        for (const r of roots) {
+          const alpha = r.dying ? Math.max(0, 1 - Math.max(0, (r.decay - 0.45) / 0.55)) : 1;
+          ctx.globalAlpha = alpha;
+          const pts = r.points;
+          for (let i = 1; i < pts.length; i++) {
+            const p0 = pts[i - 1], p1 = pts[i];
+            ctx.strokeStyle = 'rgba(18, 9, 4, 0.46)';
+            ctx.lineWidth = p1.r * 2 + 2.4;
+            ctx.beginPath();
+            ctx.moveTo(p0.x + 1.2, p0.y + 1.8);
+            ctx.lineTo(p1.x + 1.2, p1.y + 1.8);
+            ctx.stroke();
+          }
+        }
+
+        // Bark body pass (darkens to black then dissolves!)
+        for (const r of roots) {
+          const alpha = r.dying ? Math.max(0, 1 - Math.max(0, (r.decay - 0.5) / 0.5)) : 1;
+          ctx.globalAlpha = alpha;
+          const blackAmt = r.dying ? clamp(r.decay / 0.55, 0, 1) : 0;
+          const pts = r.points;
+          const total = Math.max(1, pts.length - 1);
+          for (let i = 1; i < pts.length; i++) {
+            const p0 = pts[i - 1], p1 = pts[i];
+            const t = i / total;
+            let col;
+            if (p1.stressed && !r.dying) {
+              col = '#c4a1d6';
+            } else if (r.depth === 0) {
+              col = t < 0.35 ? '#9c734c' : (t < 0.72 ? '#be9467' : '#d8ba8d');
+            } else if (r.depth === 1) {
+              col = t < 0.45 ? '#b3885c' : '#d4b588';
+            } else {
+              col = '#dfc59c';
+            }
+            ctx.strokeStyle = r.dying ? blackenColor(col, blackAmt) : col;
+            ctx.lineWidth = p1.r * 2 * (r.dying && r.decay > 0.5 ? Math.max(0.2, 1 - (r.decay - 0.5) * 1.1) : 1);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+
+        // Highlights + root hairs + root caps
+        for (const r of roots) {
+          const alpha = r.dying ? Math.max(0, 1 - Math.max(0, (r.decay - 0.35) / 0.45)) : 1;
+          ctx.globalAlpha = alpha;
+          const pts = r.points;
+          for (let i = 1; i < pts.length; i++) {
+            const p0 = pts[i - 1], p1 = pts[i];
+            if (p1.r >= 1.8 && !r.dying) {
+              ctx.strokeStyle = p1.stressed ? 'rgba(243,232,255,0.35)' : 'rgba(255, 244, 222, 0.34)';
+              ctx.lineWidth = Math.max(0.6, p1.r * 0.72);
+              ctx.beginPath();
+              ctx.moveTo(p0.x - p0.r * 0.28, p0.y - p0.r * 0.22);
+              ctx.lineTo(p1.x - p1.r * 0.28, p1.y - p1.r * 0.22);
+              ctx.stroke();
+            }
+
+            if (i > 4 && i < pts.length - 2 && r.depth >= 1 && i % 2 === 0 && pts.length - i < 26) {
+              const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+              const nLen = 3.2 + (r.depth === 1 ? 2.6 : 1.6);
+              const pLeft = ang + Math.PI / 2;
+              const pRight = ang - Math.PI / 2;
+              ctx.strokeStyle = r.dying ? 'rgba(30, 18, 28, 0.4)' : 'rgba(255, 248, 228, 0.34)';
+              ctx.lineWidth = 0.65;
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p1.x + Math.cos(pLeft + 0.25) * nLen, p1.y + Math.sin(pLeft + 0.25) * nLen);
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p1.x + Math.cos(pRight - 0.25) * nLen, p1.y + Math.sin(pRight - 0.25) * nLen);
+              ctx.stroke();
+            }
+          }
+
+          if (r.active && !r.dying && pts.length > 0) {
+            const tip = pts[pts.length - 1];
+            ctx.fillStyle = '#fff6dc';
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, Math.max(1.3, tip.r * 0.95), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      function drawSources() {
+        for (const s of sources) {
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          if (s.type === 'nutrient') {
+            const pellets = [[-7, -4, 5.4], [6, -5, 4.8], [1, 3, 6.0], [-5, 6, 4.4], [8, 4, 4.2]];
+            for (const [px, py, pr] of pellets) {
+              const pg = ctx.createRadialGradient(px - 1.5, py - 1.5, 0.5, px, py, pr);
+              pg.addColorStop(0, '#a7f3d0');
+              pg.addColorStop(0.55, '#10b981');
+              pg.addColorStop(1, '#065f46');
+              ctx.fillStyle = pg;
+              ctx.beginPath();
+              ctx.arc(px, py, pr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            const tg = ctx.createRadialGradient(-2, -3, 1, 0, 0, 14);
+            tg.addColorStop(0, '#e9d5ff');
+            tg.addColorStop(0.5, '#9333ea');
+            tg.addColorStop(1, '#4c1d95');
+            ctx.fillStyle = tg;
+            ctx.beginPath();
+            ctx.moveTo(0, -13);
+            ctx.lineTo(11, -3);
+            ctx.lineTo(9, 10);
+            ctx.lineTo(0, 13);
+            ctx.lineTo(-9, 10);
+            ctx.lineTo(-11, -3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('☠', 0, 1);
+          }
+          ctx.restore();
+        }
+      }
+
+      function lerpHex(a, b, t) {
+        const va = parseInt(a.slice(1), 16), vb = parseInt(b.slice(1), 16);
+        const k = clamp(t, 0, 1);
+        const r = Math.round(((va >> 16) & 255) * (1 - k) + ((vb >> 16) & 255) * k);
+        const g = Math.round(((va >> 8) & 255) * (1 - k) + ((vb >> 8) & 255) * k);
+        const bl = Math.round((va & 255) * (1 - k) + (vb & 255) * k);
+        return `rgb(${r},${g},${bl})`;
+      }
+
+      function drawPlant() {
+        const wilt = treeDead ? deathProgress : 0;
+        const g = clamp(plantGrowth, 0.08, 1);
+        const sway = (1 - wilt * 0.85) * Math.sin(simTime * 1.25) * (2.5 + g * 4.5);
+        const droopX = wilt * (28 + g * 34);
+
+        const greenA = wilt > 0 ? lerpHex('#2ea043', '#785a28', wilt) : '#2ea043';
+        const greenB = wilt > 0 ? lerpHex('#1b662b', '#4a3519', wilt) : '#1b662b';
+        const greenHi = wilt > 0 ? lerpHex('#7ee787', '#b59352', wilt) : '#7ee787';
+        const trunkCol = wilt > 0
+          ? lerpHex(g > 0.5 ? '#6b472a' : '#2d6a30', '#3d281a', wilt)
+          : (g > 0.5 ? '#6b472a' : '#2d6a30');
+        const trunkDark = wilt > 0 ? '#2b1b10' : (g > 0.5 ? '#4a2f1a' : '#1e4a21');
+
+        ctx.save();
+        // Ground contact shadow proportional to canopy width
+        ctx.fillStyle = 'rgba(22, 36, 14, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(plantX, soilY + 1, 16 + g * 48, 4.5 + g * 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const maxStemH = Math.min(soilY - 38, soilY * 0.72);
+        const stemH = (26 + g * (maxStemH - 26)) * (1 - wilt * 0.38);
+        const topX = plantX + sway + droopX;
+        const topY = soilY - stemH;
+
+        // Trunk / stem (gets woody and thicker at Mature & Blooming stages!)
+        const baseW = 4.2 + Math.pow(g, 1.35) * 14;
+        const topW = 2.6 + g * 5.2;
+        ctx.fillStyle = trunkCol;
+        ctx.beginPath();
+        ctx.moveTo(plantX - baseW / 2, soilY + 4);
+        ctx.quadraticCurveTo(plantX - baseW * 0.25 + (sway + droopX * 0.3) * 0.4, soilY - stemH * 0.55, topX - topW / 2, topY + 6);
+        ctx.lineTo(topX + topW / 2, topY + 6);
+        ctx.quadraticCurveTo(plantX + baseW * 0.25 + (sway + droopX * 0.3) * 0.4, soilY - stemH * 0.55, plantX + baseW / 2, soilY + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle dark side shading on trunk
+        ctx.strokeStyle = trunkDark;
+        ctx.lineWidth = Math.max(1, baseW * 0.14);
+        ctx.beginPath();
+        ctx.moveTo(plantX + baseW * 0.3, soilY + 2);
+        ctx.quadraticCurveTo(plantX + baseW * 0.18 + (sway + droopX * 0.3) * 0.4, soilY - stemH * 0.55, topX + topW * 0.3, topY + 8);
+        ctx.stroke();
+
+        const leafDroop = wilt * 0.88;
+
+        // STAGE 1: Cây mầm (g < 0.32) — small sprout with 2–3 tender leaves
+        if (g < 0.32) {
+          const sz = 16 + g * 28;
+          drawBotanicalLeaf(topX, topY + 4, -0.55 + leafDroop, sz, greenA, greenB, greenHi);
+          drawBotanicalLeaf(topX, topY + 4, Math.PI + 0.55 - leafDroop, sz, greenA, greenB, greenHi);
+          if (g > 0.18) {
+            drawBotanicalLeaf(topX, topY, -Math.PI / 2 + leafDroop * 0.9, sz * 0.78, greenA, greenB, greenHi);
+          }
+        }
+        // STAGE 2: Cây non (0.32 <= g < 0.58) — sturdy sapling with 2–3 pairs of leaves
+        else if (g < 0.58) {
+          const pairs = g > 0.45 ? 3 : 2;
+          for (let i = 1; i <= pairs; i++) {
+            const t = i / (pairs + 0.35);
+            const lx = plantX + (sway + droopX * t) * 0.78;
+            const ly = soilY - stemH * t;
+            const sz = (22 + g * 22) * (1.14 - t * 0.32);
+            drawBotanicalLeaf(lx, ly, -0.55 + leafDroop, sz, greenA, greenB, greenHi);
+            drawBotanicalLeaf(lx, ly, Math.PI + 0.55 - leafDroop, sz, greenA, greenB, greenHi);
+          }
+          drawBotanicalLeaf(topX, topY, -Math.PI / 2 + leafDroop, 22 + g * 10, greenA, greenB, greenHi);
+        }
+        // STAGE 3 & 4: Cây trưởng thành (0.58 <= g < 0.80) & Cây ra hoa (g >= 0.80)
+        else {
+          const cScale = 0.78 + ((g - 0.58) / 0.42) * 0.36;
+          const cy = topY - 4 + wilt * 18;
+          const cx = topX;
+
+          // Forking small woody branches inside canopy
+          ctx.strokeStyle = trunkCol;
+          ctx.lineCap = 'round';
+          ctx.lineWidth = 4.2 * cScale;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + 28 * cScale);
+          ctx.lineTo(cx - 26 * cScale, cy + 6 * cScale);
+          ctx.moveTo(cx, cy + 24 * cScale);
+          ctx.lineTo(cx + 28 * cScale, cy + 4 * cScale);
+          ctx.stroke();
+
+          // Layered lush foliage puffs
+          const puffs = [
+            [-30, 8, 28, greenB],
+            [30, 8, 28, greenB],
+            [-18, -14, 31, greenA],
+            [20, -12, 30, greenA],
+            [0, 6, 32, greenA],
+            [0, -24, 28, greenHi]
+          ];
+          for (const [ox, oy, pr, col] of puffs) {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(cx + ox * cScale, cy + oy * cScale + wilt * 8, pr * cScale, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Subtle leaf highlight dapple
+          if (wilt < 0.65) {
+            ctx.fillStyle = 'rgba(220, 252, 231, 0.25)';
+            ctx.beginPath();
+            ctx.arc(cx - 10 * cScale, cy - 26 * cScale, 15 * cScale, 0, Math.PI * 2);
+            ctx.arc(cx + 14 * cScale, cy - 16 * cScale, 12 * cScale, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // STAGE 4: Blooming flowers dotted across the lush canopy!
+          if (g >= 0.80 && wilt < 0.75) {
+            const flowerFade = clamp((g - 0.80) / 0.14, 0, 1) * Math.max(0, 1 - wilt * 1.3);
+            const spots = [
+              [-28, 2], [26, 0], [-12, -20], [16, -18], [0, 8], [-4, -4], [32, 14], [-34, 14]
+            ];
+            ctx.save();
+            ctx.globalAlpha = flowerFade;
+            for (let i = 0; i < spots.length; i++) {
+              const [fx, fy] = spots[i];
+              const px = cx + fx * cScale;
+              const py = cy + fy * cScale;
+              const fs = 5.5 + (i % 3) * 1.1;
+              for (let p = 0; p < 5; p++) {
+                const a = (p * Math.PI * 2) / 5 + simTime * 0.15 + i;
+                ctx.fillStyle = '#fbcfe8';
+                ctx.beginPath();
+                ctx.ellipse(px + Math.cos(a) * fs * 0.78, py + Math.sin(a) * fs * 0.78, fs * 0.72, fs * 0.5, a, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.fillStyle = '#facc15';
+              ctx.beginPath();
+              ctx.arc(px, py, fs * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawBotanicalLeaf(x, y, angle, size, colMain, colDark, colHi) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        const g = ctx.createLinearGradient(0, -size * 0.4, size, size * 0.4);
+        g.addColorStop(0, colDark);
+        g.addColorStop(0.45, colMain);
+        g.addColorStop(1, colHi);
+        ctx.fillStyle = g;
+        ctx.strokeStyle = colDark;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(size * 0.28, -size * 0.52, size * 0.72, -size * 0.36, size, 0);
+        ctx.bezierCurveTo(size * 0.72, size * 0.36, size * 0.28, size * 0.52, 0, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(3, 0);
+        ctx.lineTo(size * 0.88, 0);
+        for (let v = 0.28; v < 0.76; v += 0.2) {
+          ctx.moveTo(size * v, 0);
+          ctx.lineTo(size * (v + 0.12), -size * 0.18);
+          ctx.moveTo(size * v, 0);
+          ctx.lineTo(size * (v + 0.12), size * 0.18);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        if (blockedPulse) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, blockedPulse.life * 0.55);
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(blockedPulse.x, blockedPulse.y, blockedPulse.r * (1.08 - blockedPulse.life * 0.14), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.10)';
+          ctx.fill();
+          ctx.restore();
+        }
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function draw() {
+        drawSkyAndSoil();
+        drawFields();
+        drawRealisticRoots();
+        drawSources();
+        drawPlant();
+        drawParticles();
+      }
+
+      // ---------- UI Updates ----------
+      function updatePlayUI() {
+        if (isRunning) {
+          playIcon.textContent = '⏸';
+          playLabel.textContent = 'Dừng';
+          btnPlay.className = 'pill-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5';
+        } else {
+          playIcon.textContent = '▶';
+          playLabel.textContent = 'Mọc rễ';
+          btnPlay.className = 'pill-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5';
+        }
+      }
+
+      function setTool(tool) {
+        activeTool = tool;
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          const t = btn.dataset.tool;
+          if (t === 'erase') {
+            btn.className = t === tool
+              ? 'tool-btn pill-btn flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-700 text-sm shadow-sm'
+              : 'tool-btn pill-btn flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-rose-300 text-sm';
+          } else if (t === 'nutrient') {
+            btn.className = t === tool
+              ? 'tool-btn pill-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold shadow-sm'
+              : 'tool-btn pill-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-emerald-300 text-xs sm:text-sm font-semibold';
+          } else {
+            btn.className = t === tool
+              ? 'tool-btn pill-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-purple-500 bg-purple-50 text-purple-900 text-xs sm:text-sm font-semibold shadow-sm'
+              : 'tool-btn pill-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-purple-300 text-xs sm:text-sm font-semibold';
+          }
+        });
+        canvas.className = `w-full h-full cursor-${tool}`;
+      }
+
+
+
+      // ---------- Events ----------
+      btnStart.addEventListener('click', () => {
+        sfx.openDoors();
+        introStage.classList.add('opened');
+        if (!hasStarted) {
+          hasStarted = true;
+          setTimeout(() => {
+            isRunning = true;
+            updatePlayUI();
+          }, 550);
+        }
+      });
+
+      btnHelp.addEventListener('click', () => {
+        sfx.unlock();
+        helpModal.classList.remove('hidden');
+      });
+      helpClose.addEventListener('click', () => {
+        helpModal.classList.add('hidden');
+      });
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) helpModal.classList.add('hidden');
+      });
+      btnDeadReset.addEventListener('click', () => {
+        sfx.unlock();
+        sources = [];
+        resetRoots();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        sfx.unlock();
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (y < soilY + 16) return;
+
+        if (activeTool === 'erase') {
+          const idx = sources.findIndex(s => Math.hypot(s.x - x, s.y - y) < 34);
+          if (idx !== -1) {
+            const removed = sources.splice(idx, 1)[0];
+            // Detach any root targeting the erased nutrient
+            roots.forEach(r => {
+              if (r.targetSourceId === removed.id) r.targetSourceId = null;
+            });
+            sfx.place('erase');
+            draw();
+          }
+          return;
+        }
+
+        const isAtRootCollar = activeTool === 'toxin' && Math.hypot(x - plantX, y - (soilY + 18)) < 48;
+
+        // Toxin dropped right at the root collar bypasses ALL distance limits and kills the tree immediately
+        if (!isAtRootCollar) {
+          if (sources.some(s => Math.hypot(s.x - x, s.y - y) < 28)) return;
+
+          const blocker = sources.find(s => {
+            const d = Math.hypot(s.x - x, s.y - y);
+            if (activeTool === 'toxin' && s.type === 'toxin') return d < 67;
+            if (activeTool !== s.type) return d < 64;
+            return false;
+          });
+          if (blocker) {
+            sfx.blocked();
+            const pulseR = (activeTool === 'toxin' && blocker.type === 'toxin') ? 48 : 46;
+            blockedPulse = { x: blocker.x, y: blocker.y, r: pulseR, life: 1.0 };
+            return;
+          }
+        }
+
+        const newSource = {
+          id: idCounter++,
+          x,
+          y: clamp(y, soilY + 24, H - 24),
+          type: activeTool,
+          radius: activeTool === 'nutrient' ? 98 : 88,
+          strength: activeTool === 'nutrient' ? 1.85 : 1.4,
+          absorbed: 0
+        };
+        sources.push(newSource);
+
+        if (activeTool === 'nutrient' && !treeDead) {
+          spawnSeekerForNutrient(newSource);
+          if (hasStarted && !isRunning) {
+            isRunning = true;
+            updatePlayUI();
+          }
+        } else if (activeTool === 'toxin') {
+          // If toxin hits right at the root collar / base of the trunk -> the whole tree dies!
+          const distToCrown = Math.hypot(newSource.x - plantX, newSource.y - (soilY + 18));
+          if (distToCrown < 48) {
+            treeDead = true;
+            deathProgress = 0;
+            isRunning = false;
+            updatePlayUI();
+            sfx.wilt();
+            deadOverlay.classList.remove('hidden');
+            
+            
+            // Every root turns black and dissolves with NO regrowth!
+            roots.forEach(r => {
+              r.dying = true;
+              r.active = false;
+              r.decay = 0;
+            });
+          } else {
+            // Check if toxin dropped onto any existing branch
+            const hitRadius = 36;
+            let anyHit = false;
+            roots.forEach(r => {
+              if (r.dying) return;
+              for (let i = 0; i < r.points.length; i++) {
+                const p = r.points[i];
+                if (Math.hypot(p.x - newSource.x, p.y - newSource.y) < hitRadius) {
+                  r.dying = true;
+                  r.active = false;
+                  r.decay = 0;
+                  r.hitToxinX = newSource.x;
+                  r.hitToxinY = newSource.y;
+                  anyHit = true;
+                  break;
+                }
+              }
+            });
+            if (anyHit && hasStarted && !isRunning) {
+              isRunning = true;
+              updatePlayUI();
+            }
+          }
+        }
+        sfx.place(activeTool);
+        draw();
+      });
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.unlock();
+          setTool(btn.dataset.tool);
+        });
+      });
+
+      btnPlay.addEventListener('click', () => {
+        sfx.unlock();
+        if (treeDead) return;
+        ensureAllNutrientSeekers();
+        if (roots.every(r => !r.active)) resetRoots();
+        isRunning = !isRunning;
+        updatePlayUI();
+      });
+
+      btnRegrow.addEventListener('click', () => {
+        sfx.unlock();
+        resetRoots();
+        isRunning = true;
+        updatePlayUI();
+      });
+
+      btnClear.addEventListener('click', () => {
+        sfx.unlock();
+        sources = [];
+        resetRoots();
+      });
+
+      btnSound.addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        btnSound.textContent = sfx.enabled ? '🔊' : '🔇';
+        if (sfx.enabled) sfx.place('nutrient');
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // ---------- Main Loop ----------
+      let tick = 0;
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000 || 0.016);
+        lastFrame = now;
+        simTime += dt;
+        if (blockedPulse) {
+          blockedPulse.life -= dt * 1.9;
+          if (blockedPulse.life <= 0) blockedPulse = null;
+        }
+        updateDyingRoots(dt);
+
+        if (isRunning) {
+          accum += dt * 22;
+          while (accum >= 1) {
+            stepSimulation(false);
+            accum -= 1;
+          }
+          tick++;
+        }
+
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        resetRoots();
+        lastFrame = performance.now();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

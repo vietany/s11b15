@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng: Cảm ứng ở cây xấu hổ (Mimosa pudica)</title>
+  <style>
+    :root {
+      --bg: #f1f9f4;
+      --surface: #ffffff;
+      --surface-soft: #e7f6ec;
+      --border: #c6e3cf;
+      --text: #133122;
+      --text-muted: #456857;
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --primary-light: #dcfce7;
+      --accent-strong: #d97706;
+      --accent-strong-bg: #fef3c7;
+      --water: #0284c7;
+      --water-soft: #e0f2fe;
+      --ion: #ea580c;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow: 0 12px 32px rgba(19, 49, 34, 0.09);
+      --shadow-sm: 0 4px 12px rgba(19, 49, 34, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Be Vietnam Pro", "Inter", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #e6f7ec 0%, #f5fbf7 48%, #edf6fb 100%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-container {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(21, 128, 61, 0.25);
+    }
+
+    .brand h1 {
+      font-size: clamp(1.18rem, 2.2vw, 1.6rem);
+      font-weight: 800;
+      color: #0f3a21;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-light {
+      background: #e0f2fe;
+      color: #075985;
+      border-color: #bae6fd;
+    }
+
+    .btn-light:hover {
+      background: #bae6fd;
+    }
+
+    .btn-strong {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .btn-strong:hover {
+      background: #fde68a;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+      border-color: #86c79c;
+    }
+
+    .btn-outline.active {
+      background: #0f3a21;
+      color: #fff;
+      border-color: #0f3a21;
+    }
+
+    .btn-recover {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+    }
+
+    .btn-recover:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-badge.micro {
+      background: var(--water-soft);
+      color: #0369a1;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f3a21;
+    }
+
+    .shake-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .shake-pill:hover {
+      background: #fef3c7;
+    }
+
+    .shake-pill.active {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+
+    /* Unified Single-SVG Stage */
+    .viewport-stack {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      height: clamp(360px, 56vh, 490px);
+      border: 1.5px solid #c9e6d3;
+      background: linear-gradient(180deg, #effaf5 0%, #e1f4e8 78%, #d4eadb 100%);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .viewport-stack.inspect-mode {
+      border-color: #f59e0b;
+      box-shadow: inset 0 0 0 3px rgba(245, 158, 11, 0.28);
+      cursor: zoom-in;
+    }
+
+    .viewport-stack.shaking {
+      animation: plantShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes plantShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-7px, 2px, 0) rotate(-0.5deg); }
+      30% { transform: translate3d(7px, -2px, 0) rotate(0.5deg); }
+      45% { transform: translate3d(-6px, 1px, 0) rotate(-0.3deg); }
+      60% { transform: translate3d(5px, -1px, 0) rotate(0.3deg); }
+      75% { transform: translate3d(-3px, 1px, 0); }
+    }
+
+    #plantSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating hint pill */
+    .stage-hint {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.93);
+      border: 1px solid var(--border);
+      color: #164e32;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 2px 8px rgba(19, 49, 34, 0.06);
+      z-index: 5;
+      transition: opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .viewport-stack.inspect-mode .stage-hint {
+      background: rgba(255, 251, 235, 0.96);
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    /* Top-right floating Magnifying Glass Mode / Zoom-Out Button */
+    .lens-fab {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      color: #92400e;
+      border: 2.2px solid #f59e0b;
+      border-radius: 999px;
+      padding: 8px 15px;
+      min-height: 44px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.22);
+      transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      z-index: 7;
+    }
+
+    .lens-fab:hover {
+      background: #fffbeb;
+      transform: scale(1.04);
+    }
+
+    .lens-fab:active {
+      transform: scale(0.95);
+    }
+
+    .lens-fab.is-inspecting {
+      background: #f59e0b;
+      color: #fff;
+      border-color: #d97706;
+      box-shadow: 0 8px 22px rgba(217, 119, 6, 0.34);
+    }
+
+    .lens-fab.is-zoomed {
+      background: #ffffff;
+      color: #075985;
+      border-color: #0284c7;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.24);
+    }
+
+    .lens-fab.is-zoomed:hover {
+      background: #e0f2fe;
+    }
+
+    /* Zoomed-in HUD readouts */
+    .zoom-hud {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 6;
+    }
+
+    .zoom-hud.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hud-chip {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid #bae6fd;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #075985;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-chip.green {
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .hud-chip.amber {
+      border-color: #fcd34d;
+      color: #92400e;
+      background: rgba(255, 251, 235, 0.96);
+    }
+
+    /* Floating legend bar at bottom inside stage when zoomed + labels ON */
+    .zoom-legend {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid #bae6fd;
+      border-radius: 999px;
+      padding: 6px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1f4558;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 6;
+      max-width: calc(100% - 24px);
+    }
+
+    .zoom-legend.active {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dot-water {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      border: 1.5px solid #0369a1;
+    }
+
+    .dot-ion {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fb923c;
+      border: 1.5px solid #c2410c;
+    }
+
+    /* Glowing / Splash Inspect Hotspots (only pop up when Inspect Mode is ON!) */
+    .inspect-hotspot {
+      opacity: 0;
+      pointer-events: none;
+      cursor: zoom-in;
+      transition: opacity 0.28s ease;
+    }
+
+    .viewport-stack.inspect-mode .inspect-hotspot {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .viewport-stack.is-zoomed .inspect-hotspot {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .splash-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: splashPulse 1.65s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    }
+
+    .splash-ring.delay {
+      animation-delay: 0.72s;
+    }
+
+    @keyframes splashPulse {
+      0% { transform: scale(0.55); opacity: 0.95; }
+      75% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    .inspect-hotspot:hover .spot-core {
+      transform: scale(1.18);
+    }
+
+    .spot-core {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.16s ease;
+    }
+
+    .pinna-hit {
+      cursor: pointer;
+    }
+
+    .pinna-hit:hover .leaflet-shape {
+      filter: brightness(1.07);
+    }
+
+    .viewport-stack.inspect-mode .pinna-hit {
+      cursor: zoom-in;
+    }
+
+    /* Ripple touch effect */
+    .touch-ripple {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rippleOut 0.7s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleOut {
+      0% { transform: scale(0.2); opacity: 0.95; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    /* Controls below stage */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .controls-row .btn {
+      flex: 1 1 160px;
+    }
+
+    /* Recovery bar */
+    .recovery-box {
+      background: #f2f9f5;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .recovery-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .auto-toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #d7ebd9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #22c55e);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* Annotations DEFAULT HIDDEN */
+    .anno {
+      transition: opacity 0.25s ease;
+    }
+
+    body.hide-labels .anno {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 10px;
+      }
+      .top-bar {
+        padding: 12px 14px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .viewport-stack {
+        height: 360px;
+      }
+      .top-actions {
+        width: 100%;
+      }
+      .top-actions .btn {
+        flex: 1;
+        font-size: 0.88rem;
+        padding: 8px 12px;
+      }
+      .controls-row .btn {
+        flex: 1 1 100%;
+      }
+      .lens-fab {
+        padding: 9px 12px;
+        font-size: 0.85rem;
+      }
+      .zoom-legend {
+        font-size: 0.76rem;
+        padding: 5px 10px;
+        gap: 4px 10px;
+      }
+    }
+  </style>
+</head>
+<body class="hide-labels">
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22V8"/>
+            <path d="M12 14C7 14 4 10 4 6c4 0 8 3 8 8Z"/>
+            <path d="M12 14c5 0 8-4 8-8-4 0-8 3-8 8Z"/>
+            <path d="M12 8C12 4.5 9.5 2.5 7 2c0 3 2 5.5 5 6Z"/>
+            <path d="M12 8c0-3.5 2.5-5.5 5-6 0 3-2 5.5-5 6Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Cảm ứng ở cây xấu hổ (<em>Mimosa pudica</em>)</h1>
+          <p>Mô phỏng tương tác Sinh học THPT • Ứng động không sinh trưởng</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="toggleLabelsBtn" class="btn btn-outline" type="button" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+          <span id="toggleLabelsText">Hiện chú thích</span>
+        </button>
+
+        <button id="resetAllBtn" class="btn btn-primary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          Làm lại / Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Single Unified SVG Viewport -->
+    <main class="card" aria-labelledby="viewTitle">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span id="viewBadge" class="step-badge">1</span>
+          <h2 id="viewTitle" class="card-title">Quan sát bên ngoài (Cành cây xấu hổ)</h2>
+        </div>
+
+        <button id="shakeSensorBtn" class="shake-pill" type="button" title="Kích hoạt cảm biến lắc điện thoại để mô phỏng tác động mạnh">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="2" width="10" height="20" rx="2" ry="2"/>
+            <path d="M2 8v8"/><path d="M22 8v8"/>
+          </svg>
+          <span id="shakeSensorText">Bật cảm biến rung</span>
+        </button>
+      </div>
+
+      <div class="viewport-stack" id="viewportStack">
+        <div class="stage-hint" id="touchHint">Chạm lá = chạm nhẹ • Bấm Kính lúp để chọn điểm soi</div>
+
+        <!-- Zoomed-in HUD readouts -->
+        <div id="zoomHud" class="zoom-hud">
+          <span id="hudChipA" class="hud-chip green">Mặt trên: <strong>100%</strong></span>
+          <span id="hudChipB" class="hud-chip">Mặt dưới: <strong id="botTurgorVal">100%</strong></span>
+        </div>
+
+        <!-- Unified Top-Right Magnifying Glass Button: Toggle Inspect Mode / Zoom Out -->
+        <button id="lensFab" class="lens-fab" type="button" aria-pressed="false">
+          <svg id="lensFabIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="14"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
+          <span id="lensFabText">Soi kính lúp</span>
+        </button>
+
+        <!-- ONE UNIFIED VECTOR SVG: Real camera zoom straight into 3 anatomical hotspots! -->
+        <svg id="plantSvg" viewBox="0 -12 640 426" role="img" aria-label="Cành cây xấu hổ tương tác với 3 điểm soi vi mô">
+          <defs>
+            <linearGradient id="stemGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4d7c3f"/>
+              <stop offset="50%" stop-color="#6da054"/>
+              <stop offset="100%" stop-color="#426b34"/>
+            </linearGradient>
+            <linearGradient id="petioleGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#76b852"/>
+              <stop offset="100%" stop-color="#3f7d2f"/>
+            </linearGradient>
+            <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4ade80"/>
+              <stop offset="55%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#14532d"/>
+            </linearGradient>
+            <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#785233"/>
+              <stop offset="100%" stop-color="#4f3520"/>
+            </linearGradient>
+            <linearGradient id="upperCellFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#86efac"/>
+              <stop offset="100%" stop-color="#4ade80"/>
+            </linearGradient>
+            <linearGradient id="vacuoleGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#0ea5e9"/>
+            </linearGradient>
+            <linearGradient id="vascularGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+            <marker id="arrowOut" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+              <path d="M0,0 L7,3.5 L0,7 Z" fill="#ea580c"/>
+            </marker>
+            <marker id="arrowIn" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+              <path d="M0,0 L7,3.5 L0,7 Z" fill="#0284c7"/>
+            </marker>
+            <filter id="glowAmber" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Ground -->
+          <ellipse cx="145" cy="390" rx="140" ry="30" fill="#bce0c6" opacity="0.7"/>
+          <ellipse cx="115" cy="388" rx="74" ry="18" fill="url(#soilGrad)"/>
+
+          <!-- Grass blades -->
+          <path d="M55 385 Q42 350 28 338 Q56 346 70 385 Z" fill="#86efac" opacity="0.75"/>
+          <path d="M168 386 Q182 354 202 342 Q178 360 156 386 Z" fill="#6ee7b7" opacity="0.7"/>
+
+          <!-- Main Plant Stem -->
+          <path d="M112 382 C108 320 116 250 110 175 C106 125 98 92 84 62"
+                fill="none" stroke="url(#stemGrad)" stroke-width="15" stroke-linecap="round"/>
+          <path d="M84 62 Q70 40 52 34 Q75 30 90 56 Z" fill="#22c55e"/>
+          <path d="M86 64 Q102 38 122 36 Q104 52 92 68 Z" fill="#16a34a"/>
+          <!-- Mimosa thorns -->
+          <path d="M107 325 L94 316 L108 313 Z" fill="#855f3c"/>
+          <path d="M118 278 L131 271 L117 267 Z" fill="#855f3c"/>
+          <path d="M102 142 L90 135 L103 131 Z" fill="#855f3c"/>
+
+          <!-- Dynamic Petiole Assembly rotating around pulvinus (114, 212) -->
+          <g id="petioleGroup">
+            <path d="M0 0 C58 -14 142 -22 214 -20" fill="none" stroke="url(#petioleGrad)" stroke-width="9" stroke-linecap="round"/>
+            <ellipse id="subNodeSkin" cx="214" cy="-20" rx="11" ry="7.5" fill="#a3d977" stroke="#3f7d2f" stroke-width="2"/>
+            <circle id="petioleSignal" cx="214" cy="-20" r="9" fill="#facc15" opacity="0"/>
+
+            <g id="pinnaeLayer"></g>
+
+            <!-- SPOT 2 MICRO ANATOMY: Secondary Pulvinus (khớp cuống phụ / trạm truyền xung) -->
+            <g id="microSubNodeGroup" transform="translate(214, -20) scale(0.052)" opacity="0" style="pointer-events:none;">
+              <circle cx="0" cy="0" r="140" fill="#ecfccb" fill-opacity="0.96" stroke="#16a34a" stroke-width="7"/>
+              <!-- Radial vascular hub feeding 4 pinnae branches -->
+              <circle cx="0" cy="0" r="44" fill="url(#vascularGrad)" stroke="#b45309" stroke-width="4"/>
+              <line x1="-120" y1="0" x2="-44" y2="0" stroke="#f59e0b" stroke-width="10"/>
+              <line x1="44" y1="0" x2="112" y2="-82" stroke="#f59e0b" stroke-width="7"/>
+              <line x1="44" y1="0" x2="122" y2="-28" stroke="#f59e0b" stroke-width="7"/>
+              <line x1="44" y1="0" x2="122" y2="28" stroke="#f59e0b" stroke-width="7"/>
+              <line x1="44" y1="0" x2="112" y2="82" stroke="#f59e0b" stroke-width="7"/>
+              <!-- Motor cells around hub -->
+              <g id="subNodeCells"></g>
+              <!-- Signal wave dots -->
+              <circle id="hubPulseRing" cx="0" cy="0" r="46" fill="none" stroke="#eab308" stroke-width="6" opacity="0"/>
+              <g id="subNodeLabels" class="anno" opacity="0">
+                <rect x="-118" y="-178" width="236" height="32" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+                <text x="0" y="-157" text-anchor="middle" font-size="16" font-weight="800" fill="#92400e">Khớp cuống phụ (Thể gối nhỏ)</text>
+                <rect x="-126" y="148" width="252" height="32" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2.5"/>
+                <text x="0" y="169" text-anchor="middle" font-size="15.5" font-weight="800" fill="#166534">Phân phối xung đến 4 nhánh</text>
+              </g>
+            </g>
+
+            <!-- HOTSPOT 2 SPLASH: Khớp cuống phụ (appears ONLY when Inspect Mode ON!) -->
+            <g id="hotspotSubNode" class="inspect-hotspot" transform="translate(214, -20)" role="button" tabindex="0" aria-label="Soi khớp cuống phụ">
+              <circle class="splash-ring" cx="0" cy="0" r="18" fill="none" stroke="#0ea5e9" stroke-width="2.6"/>
+              <circle class="splash-ring delay" cx="0" cy="0" r="18" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+              <g class="spot-core" filter="url(#glowAmber)">
+                <circle cx="0" cy="0" r="13" fill="#0ea5e9" fill-opacity="0.92" stroke="#ffffff" stroke-width="2.4"/>
+                <circle cx="-1.5" cy="-1.5" r="4.5" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+                <line x1="2" y1="2" x2="5.5" y2="5.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(0, -28)">
+                <rect x="-52" y="-11" width="104" height="22" rx="11" fill="#075985" stroke="#fff" stroke-width="1.2"/>
+                <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Khớp cuống phụ</text>
+              </g>
+            </g>
+
+            <!-- HOTSPOT 3 CONTAINER: placed dynamically right on a leaflet pair of pinna 2 -->
+            <g id="leafletSpotAnchor"></g>
+
+            <!-- Macro annotation (Cuống chính) -->
+            <g id="macroAnnoPetiole" class="anno" transform="translate(88, 30)">
+              <line x1="12" y1="-10" x2="12" y2="-38" stroke="#1f5f39" stroke-width="1.6" stroke-dasharray="3,2"/>
+              <rect x="-44" y="-8" width="112" height="26" rx="8" fill="#ffffff" stroke="#86c79c" stroke-width="1.5"/>
+              <text x="12" y="10" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Cuống chính</text>
+            </g>
+          </g>
+
+          <!-- SPOT 1: REAL PULVINUS JOINT AT (114, 212) -->
+          <g id="basePulvinus">
+            <ellipse id="pulvinusSkinOuter" cx="114" cy="212" rx="17" ry="12.5" fill="#bef264" stroke="#3f7d2f" stroke-width="2.2"/>
+            <circle id="pulvinusDotCenter" cx="114" cy="212" r="4" fill="#4d7c3f"/>
+
+            <!-- SPOT 1 MICRO ANATOMY: Primary Pulvinus right inside the real bệ lá! -->
+            <g id="microInsideGroup" transform="translate(114, 212) scale(0.068)" opacity="0" style="pointer-events:none;">
+              <rect x="-175" y="18" width="350" height="122" rx="28" fill="#e0f2fe" fill-opacity="0.92" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="7,5"/>
+              <path id="pulvinusCutawayWall"
+                    d="M -195 -112 C -90 -142, 90 -142, 195 -88 L 195 88 C 90 134, -90 134, -195 104 Z"
+                    fill="#ecfccb" fill-opacity="0.92" stroke="#3f7d2f" stroke-width="5"/>
+              <rect x="-200" y="-14" width="400" height="28" rx="7" fill="url(#vascularGrad)" stroke="#b45309" stroke-width="2.6"/>
+              <line x1="-190" y1="-5" x2="190" y2="-5" stroke="#b45309" stroke-width="1.6" opacity="0.45"/>
+              <line x1="-190" y1="6" x2="190" y2="6" stroke="#b45309" stroke-width="1.6" opacity="0.45"/>
+
+              <g id="upperCellsLayer"></g>
+              <g id="lowerCellsLayer"></g>
+
+              <g id="flowArrowsOut" opacity="0">
+                <line x1="-102" y1="54" x2="-102" y2="122" stroke="#ea580c" stroke-width="6.5" marker-end="url(#arrowOut)"/>
+                <line x1="0" y1="54" x2="0" y2="122" stroke="#ea580c" stroke-width="6.5" marker-end="url(#arrowOut)"/>
+                <line x1="102" y1="54" x2="102" y2="122" stroke="#ea580c" stroke-width="6.5" marker-end="url(#arrowOut)"/>
+              </g>
+              <g id="flowArrowsIn" opacity="0">
+                <line x1="-102" y1="122" x2="-102" y2="54" stroke="#0284c7" stroke-width="6.5" marker-end="url(#arrowIn)"/>
+                <line x1="0" y1="122" x2="0" y2="54" stroke="#0284c7" stroke-width="6.5" marker-end="url(#arrowIn)"/>
+                <line x1="102" y1="122" x2="102" y2="54" stroke="#0284c7" stroke-width="6.5" marker-end="url(#arrowIn)"/>
+              </g>
+
+              <g id="particlesLayer"></g>
+
+              <g id="microAnnotations" class="anno" opacity="0">
+                <rect x="-132" y="-176" width="264" height="32" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2.6"/>
+                <text x="0" y="-155" text-anchor="middle" font-size="16" font-weight="800" fill="#166534">Tế bào mặt trên (Giữ nguyên)</text>
+                <line x1="0" y1="-144" x2="0" y2="-112" stroke="#16a34a" stroke-width="2.6" stroke-dasharray="5,4"/>
+
+                <rect x="198" y="-76" width="136" height="30" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+                <text x="266" y="-56" text-anchor="middle" font-size="14.5" font-weight="800" fill="#92400e">Bó mạch</text>
+                <line x1="210" y1="-46" x2="155" y2="-10" stroke="#d97706" stroke-width="2.2" stroke-dasharray="4,3"/>
+
+                <rect x="-132" y="146" width="264" height="34" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.6"/>
+                <text x="0" y="168" text-anchor="middle" font-size="16" font-weight="800" fill="#075985">Tế bào mặt dưới (H₂O &amp; K⁺)</text>
+                <line x1="0" y1="146" x2="0" y2="112" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="5,4"/>
+
+                <rect x="194" y="88" width="152" height="30" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+                <text x="270" y="108" text-anchor="middle" font-size="14.5" font-weight="800" fill="#075985">Khoang gian bào</text>
+                <line x1="194" y1="102" x2="165" y2="98" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="4,3"/>
+              </g>
+            </g>
+
+            <!-- HOTSPOT 1 SPLASH: Thể gối gốc / Bệ lá (appears ONLY when Inspect Mode ON!) -->
+            <g id="hotspotPulvinus" class="inspect-hotspot" transform="translate(114, 212)" role="button" tabindex="0" aria-label="Soi bệ lá (thể gối)">
+              <circle class="splash-ring" cx="0" cy="0" r="22" fill="none" stroke="#f59e0b" stroke-width="3"/>
+              <circle class="splash-ring delay" cx="0" cy="0" r="22" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+              <g class="spot-core" filter="url(#glowAmber)">
+                <circle cx="0" cy="0" r="15" fill="#f59e0b" fill-opacity="0.95" stroke="#ffffff" stroke-width="2.5"/>
+                <circle cx="-1.5" cy="-1.5" r="5" fill="none" stroke="#ffffff" stroke-width="2"/>
+                <line x1="2.5" y1="2.5" x2="6.5" y2="6.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(0, 32)">
+                <rect x="-54" y="-11" width="108" height="22" rx="11" fill="#92400e" stroke="#fff" stroke-width="1.2"/>
+                <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Bệ lá (Thể gối)</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- Macro Plant Labels (hidden by default) -->
+          <g id="macroAnnoOthers" class="anno">
+            <g transform="translate(274, 24)">
+              <rect x="-52" y="0" width="104" height="26" rx="8" fill="#ffffff" stroke="#86c79c" stroke-width="1.5"/>
+              <text x="0" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Cuống phụ</text>
+              <line x1="30" y1="26" x2="62" y2="74" stroke="#1f5f39" stroke-width="1.6" stroke-dasharray="3,2"/>
+            </g>
+            <g transform="translate(510, 314)">
+              <rect x="-56" y="0" width="112" height="26" rx="8" fill="#ffffff" stroke="#86c79c" stroke-width="1.5"/>
+              <text x="0" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Cặp lá chét</text>
+              <line x1="-10" y1="0" x2="-40" y2="-76" stroke="#1f5f39" stroke-width="1.6" stroke-dasharray="3,2"/>
+            </g>
+          </g>
+
+          <g id="rippleLayer"></g>
+        </svg>
+
+        <!-- Floating legend (shown when zoomed into pulvinus + labels ON) -->
+        <div id="zoomLegend" class="zoom-legend anno">
+          <span class="legend-item"><span class="dot-water"></span> Nước (H₂O)</span>
+          <span class="legend-item"><span class="dot-ion"></span> Ion Kali (K⁺)</span>
+          <span class="legend-item" style="color:#ea580c;">↓ Ra ngoài: Xẹp</span>
+          <span class="legend-item" style="color:#0284c7;">↑ Đi vào: Căng</span>
+        </div>
+      </div>
+
+      <!-- Shared Quick Trigger Controls -->
+      <div class="controls-row">
+        <button id="btnTouchLight" class="btn btn-light" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-4 0v5"/>
+            <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+            <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L3.3 17a2 2 0 0 1 2.8-2.8L8 16"/>
+          </svg>
+          Chạm nhẹ
+        </button>
+
+        <button id="btnTouchStrong" class="btn btn-strong" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Tác động mạnh / Rung
+        </button>
+
+        <button id="btnRecover" class="btn btn-recover" type="button" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a9 9 0 1 0 9 9"/>
+            <path d="M12 7v5l3 3"/>
+          </svg>
+          Đợi phục hồi
+        </button>
+      </div>
+
+      <!-- Recovery progress bar -->
+      <div class="recovery-box">
+        <div class="recovery-top">
+          <span id="statusText">Trạng thái: <strong>Lá đang mở bình thường</strong></span>
+          <label class="auto-toggle">
+            <input id="autoRecoverChk" type="checkbox" checked />
+            Tự phục hồi sau 5s
+          </label>
+        </div>
+        <div class="progress-track" aria-label="Tiến trình thời gian phục hồi">
+          <div id="recoveryProgress" class="progress-fill"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      const VB_MACRO = { x: 0, y: -12, w: 640, h: 426 };
+      const PINNA_CONFIG = [
+        { id: 0, angle: -52, len: 146, pairs: 6 },
+        { id: 1, angle: -18, len: 186, pairs: 8 },
+        { id: 2, angle: 18, len: 186, pairs: 8 },
+        { id: 3, angle: 54, len: 148, pairs: 6 }
+      ];
+
+      const state = {
+        inspectMode: false, // toggles glowing/splash hotspots across the plant
+        zoomSpot: null, // null | 'pulvinus' | 'subnode' | 'leaflet'
+        zoom: 0, // 0 = wide, 1 = close-up on zoomSpot
+        targetZoom: 0,
+        lastVB: { ...VB_MACRO },
+        activeVB: { ...VB_MACRO },
+        showLabels: false, // DEFAULT: hidden
+        phase: "open", // 'open' | 'closed-light' | 'closed-strong' | 'recovering'
+        turgor: 1.0,
+        targetTurgor: 1.0,
+        petioleAngle: -10,
+        targetPetioleAngle: -10,
+        autoRecover: true,
+        recoverTimer: 0,
+        recoverWaitDuration: 5.0,
+        recoverElapsed: 0,
+        recoverDuration: 3.2,
+        leafletClose: PINNA_CONFIG.map(p => new Array(p.pairs).fill(0)),
+        leafletTarget: PINNA_CONFIG.map(p => new Array(p.pairs).fill(0)),
+        leafletTimers: [],
+        flowMode: "none",
+        flowTimer: 0,
+        signalProgress: -1,
+        shakeEnabled: false,
+        lastShakeTime: 0,
+        lastAcc: null,
+        gotMotionEvent: false,
+        motionCheckTimer: null
+      };
+
+      // ---- DOM Refs ----
+      const viewportStack = document.getElementById("viewportStack");
+      const plantSvg = document.getElementById("plantSvg");
+      const viewBadge = document.getElementById("viewBadge");
+      const viewTitle = document.getElementById("viewTitle");
+      const touchHint = document.getElementById("touchHint");
+      const lensFab = document.getElementById("lensFab");
+      const lensFabIcon = document.getElementById("lensFabIcon");
+      const lensFabText = document.getElementById("lensFabText");
+      const zoomHud = document.getElementById("zoomHud");
+      const hudChipA = document.getElementById("hudChipA");
+      const hudChipB = document.getElementById("hudChipB");
+      const botTurgorVal = document.getElementById("botTurgorVal");
+      const zoomLegend = document.getElementById("zoomLegend");
+
+      const pulvinusSkinOuter = document.getElementById("pulvinusSkinOuter");
+      const pulvinusDotCenter = document.getElementById("pulvinusDotCenter");
+      const pulvinusCutawayWall = document.getElementById("pulvinusCutawayWall");
+      const subNodeSkin = document.getElementById("subNodeSkin");
+      const hubPulseRing = document.getElementById("hubPulseRing");
+
+      const microInsideGroup = document.getElementById("microInsideGroup");
+      const microSubNodeGroup = document.getElementById("microSubNodeGroup");
+      const microAnnotations = document.getElementById("microAnnotations");
+      const subNodeLabels = document.getElementById("subNodeLabels");
+      const macroAnnoPetiole = document.getElementById("macroAnnoPetiole");
+      const macroAnnoOthers = document.getElementById("macroAnnoOthers");
+
+      const hotspotPulvinus = document.getElementById("hotspotPulvinus");
+      const hotspotSubNode = document.getElementById("hotspotSubNode");
+      const leafletSpotAnchor = document.getElementById("leafletSpotAnchor");
+
+      const pinnaeLayer = document.getElementById("pinnaeLayer");
+      const petioleGroup = document.getElementById("petioleGroup");
+      const petioleSignal = document.getElementById("petioleSignal");
+      const rippleLayer = document.getElementById("rippleLayer");
+      const upperCellsLayer = document.getElementById("upperCellsLayer");
+      const lowerCellsLayer = document.getElementById("lowerCellsLayer");
+      const particlesLayer = document.getElementById("particlesLayer");
+      const flowArrowsOut = document.getElementById("flowArrowsOut");
+      const flowArrowsIn = document.getElementById("flowArrowsIn");
+      const subNodeCells = document.getElementById("subNodeCells");
+
+      const statusText = document.getElementById("statusText");
+      const recoveryProgress = document.getElementById("recoveryProgress");
+      const autoRecoverChk = document.getElementById("autoRecoverChk");
+
+      const btnTouchLight = document.getElementById("btnTouchLight");
+      const btnTouchStrong = document.getElementById("btnTouchStrong");
+      const btnRecover = document.getElementById("btnRecover");
+      const resetAllBtn = document.getElementById("resetAllBtn");
+      const toggleLabelsBtn = document.getElementById("toggleLabelsBtn");
+      const toggleLabelsText = document.getElementById("toggleLabelsText");
+      const shakeSensorBtn = document.getElementById("shakeSensorBtn");
+      const shakeSensorText = document.getElementById("shakeSensorText");
+
+      const leafletRefs = [];
+      const lowerCellRefs = [];
+      const particles = [];
+      let microLeafletGroup = null;
+      let leafletLabelsGroup = null;
+      let leafletSpotTarget = null; // node whose world center we zoom into
+
+      // ---- Convert local SVG point of any group to plantSvg world coordinates ----
+      function localToSvgWorld(node, lx = 0, ly = 0) {
+        const pt = plantSvg.createSVGPoint();
+        pt.x = lx;
+        pt.y = ly;
+        const ctm = node.getCTM();
+        const rootCtm = plantSvg.getCTM();
+        if (!ctm || !rootCtm) return { x: 114, y: 212 };
+        const inv = rootCtm.inverse();
+        return pt.matrixTransform(ctm).matrixTransform(inv);
+      }
+
+      // ---- Update Lens FAB appearance ----
+      function updateLensFab() {
+        if (state.zoomSpot) {
+          lensFab.className = "lens-fab is-zoomed";
+          lensFab.setAttribute("aria-pressed", "true");
+          lensFabText.textContent = "Thu nhỏ";
+          lensFabIcon.innerHTML = '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>';
+        } else if (state.inspectMode) {
+          lensFab.className = "lens-fab is-inspecting";
+          lensFab.setAttribute("aria-pressed", "true");
+          lensFabText.textContent = "Đang chọn điểm soi";
+          lensFabIcon.innerHTML = '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>';
+        } else {
+          lensFab.className = "lens-fab";
+          lensFab.setAttribute("aria-pressed", "false");
+          lensFabText.textContent = "Soi kính lúp";
+          lensFabIcon.innerHTML = '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>';
+        }
+      }
+
+      function toggleInspectMode() {
+        if (state.zoomSpot) {
+          zoomOut();
+          return;
+        }
+        state.inspectMode = !state.inspectMode;
+        viewportStack.classList.toggle("inspect-mode", state.inspectMode);
+        touchHint.textContent = state.inspectMode
+          ? "Bấm vào 1 trong 3 điểm đang phát sáng trên cây để soi!"
+          : "Chạm lá = chạm nhẹ • Bấm Kính lúp để chọn điểm soi";
+        updateLensFab();
+      }
+
+      function zoomToSpot(spot) {
+        state.zoomSpot = spot;
+        state.targetZoom = 1;
+        state.inspectMode = false;
+        viewportStack.classList.remove("inspect-mode");
+        viewportStack.classList.add("is-zoomed");
+
+        touchHint.style.opacity = "0";
+        zoomHud.classList.add("active");
+        viewBadge.textContent = "2";
+        viewBadge.classList.add("micro");
+
+        if (spot === "pulvinus") {
+          viewTitle.textContent = "Vi mô: Thể gối gốc (Bệ lá)";
+          hudChipA.innerHTML = 'Mặt trên: <strong>100%</strong>';
+          hudChipB.style.display = "inline-flex";
+          zoomLegend.classList.add("active");
+        } else if (spot === "subnode") {
+          viewTitle.textContent = "Vi mô: Khớp cuống phụ (Thể gối nhỏ)";
+          hudChipA.innerHTML = '<strong>Trạm phân phối xung</strong> → 4 nhánh lá';
+          hudChipB.style.display = "none";
+          zoomLegend.classList.remove("active");
+        } else if (spot === "leaflet") {
+          viewTitle.textContent = "Vi mô: Phiến lá chét (Biểu bì & khí khổng)";
+          hudChipA.innerHTML = '<strong>Tế bào biểu bì xanh</strong> &amp; lỗ khí';
+          hudChipB.style.display = "none";
+          zoomLegend.classList.remove("active");
+        }
+
+        updateLensFab();
+      }
+
+      function zoomOut() {
+        state.targetZoom = 0;
+        viewportStack.classList.remove("is-zoomed");
+        zoomHud.classList.remove("active");
+        zoomLegend.classList.remove("active");
+        touchHint.style.opacity = "1";
+        touchHint.textContent = "Chạm lá = chạm nhẹ • Bấm Kính lúp để chọn điểm soi";
+        viewBadge.textContent = "1";
+        viewBadge.classList.remove("micro");
+        viewTitle.textContent = "Quan sát bên ngoài (Cành cây xấu hổ)";
+        state.zoomSpot = null;
+        updateLensFab();
+      }
+
+      lensFab.addEventListener("click", toggleInspectMode);
+
+      hotspotPulvinus.addEventListener("click", (e) => {
+        e.stopPropagation();
+        zoomToSpot("pulvinus");
+      });
+      hotspotSubNode.addEventListener("click", (e) => {
+        e.stopPropagation();
+        zoomToSpot("subnode");
+      });
+
+      // ---- Build Plant Pinnae, Leaflets & Spot 3 (Leaflet Microscope) ----
+      function buildPlant() {
+        pinnaeLayer.innerHTML = "";
+        leafletSpotAnchor.innerHTML = "";
+        leafletRefs.length = 0;
+
+        PINNA_CONFIG.forEach((p, pIdx) => {
+          const g = el("g", {
+            class: "pinna-hit",
+            transform: `translate(214, -20) rotate(${p.angle})`,
+            "data-pinna": pIdx
+          }, pinnaeLayer);
+
+          el("rect", {
+            x: 0, y: -24, width: p.len + 14, height: 48, rx: 20,
+            fill: "transparent"
+          }, g);
+
+          el("line", {
+            x1: 0, y1: 0, x2: p.len, y2: 0,
+            stroke: "#4d8c3f", "stroke-width": 4.2, "stroke-linecap": "round"
+          }, g);
+
+          const refsForPinna = [];
+          const step = (p.len - 22) / (p.pairs - 1);
+
+          for (let i = 0; i < p.pairs; i++) {
+            const lx = 20 + i * step;
+            const scale = 1 - Math.abs(i - (p.pairs - 1) * 0.45) * 0.045;
+            const leafLen = 27 * scale;
+            const leafWid = 8.4 * scale;
+
+            const makeLeaf = (side) => {
+              const lg = el("g", {
+                transform: `translate(${lx}, 0) rotate(${side * 72})`
+              }, g);
+
+              const pathD = `M 0 0 C ${leafLen * 0.35} ${-leafWid}, ${leafLen * 0.85} ${-leafWid * 0.7}, ${leafLen} 0 C ${leafLen * 0.85} ${leafWid * 0.7}, ${leafLen * 0.35} ${leafWid}, 0 0 Z`;
+              el("path", {
+                d: pathD,
+                fill: "url(#leafGrad)",
+                stroke: "#14532d",
+                "stroke-width": 0.9,
+                class: "leaflet-shape"
+              }, lg);
+              el("line", {
+                x1: 2, y1: 0, x2: leafLen - 3, y2: 0,
+                stroke: "#86efac", "stroke-width": 0.8, opacity: 0.7
+              }, lg);
+
+              return { el: lg, lx, side };
+            };
+
+            const topLeaf = makeLeaf(-1);
+            const botLeaf = makeLeaf(1);
+            refsForPinna.push({ topLeaf, botLeaf });
+
+            // Attach SPOT 3 (Phiến lá chét) to Pinna 2, pair 4!
+            if (pIdx === 2 && i === 4) {
+              const anchorLocal = el("g", { transform: `translate(${lx}, 18)` }, g);
+              leafletSpotTarget = anchorLocal;
+
+              // Embedded razor-sharp micro leaflet tissue (epidermis, chloroplasts, stomata)
+              microLeafletGroup = el("g", {
+                transform: `scale(0.055)`,
+                opacity: 0,
+                style: "pointer-events:none;"
+              }, anchorLocal);
+
+              el("rect", {
+                x: -165, y: -108, width: 330, height: 216, rx: 32,
+                fill: "#dcfce7", "fill-opacity": 0.97, stroke: "#15803d", "stroke-width": 6
+              }, microLeafletGroup);
+
+              // Jigsaw/brick epidermis cells with green chloroplasts
+              for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 4; c++) {
+                  if (r === 1 && (c === 1 || c === 2)) continue; // reserve center for stomata!
+                  const cx = -142 + c * 72;
+                  const cy = -86 + r * 62;
+                  el("rect", {
+                    x: cx, y: cy, width: 64, height: 52, rx: 14,
+                    fill: "#bbf7d0", stroke: "#16a34a", "stroke-width": 3
+                  }, microLeafletGroup);
+                  el("circle", { cx: cx + 18, cy: cy + 18, r: 6.5, fill: "#15803d" }, microLeafletGroup);
+                  el("circle", { cx: cx + 44, cy: cy + 32, r: 6, fill: "#16a34a" }, microLeafletGroup);
+                  el("circle", { cx: cx + 26, cy: cy + 36, r: 5, fill: "#22c55e" }, microLeafletGroup);
+                }
+              }
+
+              // Central Stoma (Khí khổng) with 2 guard cells
+              el("path", {
+                d: "M -4 -30 C -48 -28, -50 28, -4 30 C -18 14, -18 -14, -4 -30 Z",
+                fill: "#4ade80", stroke: "#14532d", "stroke-width": 3.5
+              }, microLeafletGroup);
+              el("path", {
+                d: "M 4 -30 C 48 -28, 50 28, 4 30 C 18 14, 18 -14, 4 -30 Z",
+                fill: "#4ade80", stroke: "#14532d", "stroke-width": 3.5
+              }, microLeafletGroup);
+              el("ellipse", {
+                cx: 0, cy: 0, rx: 10, ry: 20,
+                fill: "#075985", opacity: 0.72
+              }, microLeafletGroup);
+
+              leafletLabelsGroup = el("g", { class: "anno", opacity: 0 }, microLeafletGroup);
+              el("rect", { x: -112, y: -146, width: 224, height: 30, rx: 10, fill: "#fff", stroke: "#16a34a", "stroke-width": 2.4 }, leafletLabelsGroup);
+              const t1 = el("text", { x: 0, y: -126, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "#166534" }, leafletLabelsGroup);
+              t1.textContent = "Tế bào biểu bì & lục lạp";
+
+              el("rect", { x: -96, y: 116, width: 192, height: 30, rx: 10, fill: "#e0f2fe", stroke: "#0284c7", "stroke-width": 2.4 }, leafletLabelsGroup);
+              const t2 = el("text", { x: 0, y: 136, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "#075985" }, leafletLabelsGroup);
+              t2.textContent = "Khí khổng (Lỗ khí)";
+            }
+
+            const hitPair = el("rect", {
+              x: lx - 10, y: -28, width: 22, height: 56,
+              fill: "transparent",
+              style: "cursor:pointer"
+            }, g);
+
+            hitPair.addEventListener("pointerdown", (e) => {
+              e.stopPropagation();
+              if (state.inspectMode) {
+                zoomToSpot(pIdx === 2 && i >= 3 && i <= 5 ? "leaflet" : "pulvinus");
+                return;
+              }
+              spawnRippleAtEvent(e);
+              triggerLightTouch(pIdx, i);
+            });
+          }
+
+          g.addEventListener("pointerdown", (e) => {
+            if (state.inspectMode) return;
+            spawnRippleAtEvent(e);
+            triggerLightTouch(pIdx, Math.floor(p.pairs / 2));
+          });
+
+          leafletRefs.push(refsForPinna);
+        });
+
+        // Build splash hotspot #3 right over the leaflet anchor
+        const spot3 = el("g", {
+          id: "hotspotLeaflet",
+          class: "inspect-hotspot",
+          role: "button",
+          tabindex: "0",
+          "aria-label": "Soi phiến lá chét"
+        }, leafletSpotAnchor);
+
+        el("circle", { class: "splash-ring", cx: 0, cy: 0, r: 18, fill: "none", stroke: "#16a34a", "stroke-width": 2.6 }, spot3);
+        el("circle", { class: "splash-ring delay", cx: 0, cy: 0, r: 18, fill: "none", stroke: "#4ade80", "stroke-width": 2.2 }, spot3);
+        const core = el("g", { class: "spot-core", filter: "url(#glowAmber)" }, spot3);
+        el("circle", { cx: 0, cy: 0, r: 13, fill: "#16a34a", "fill-opacity": 0.94, stroke: "#fff", "stroke-width": 2.4 }, core);
+        el("circle", { cx: -1.5, cy: -1.5, r: 4.5, fill: "none", stroke: "#fff", "stroke-width": 1.8 }, core);
+        el("line", { x1: 2, y1: 2, x2: 5.5, y2: 5.5, stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round" }, core);
+
+        const lbl = el("g", { transform: "translate(0, 27)" }, spot3);
+        el("rect", { x: -46, y: -11, width: 92, height: 22, rx: 11, fill: "#14532d", stroke: "#fff", "stroke-width": 1.2 }, lbl);
+        const lt = el("text", { x: 0, y: 4, "text-anchor": "middle", "font-size": 10.5, "font-weight": 800, fill: "#fff" }, lbl);
+        lt.textContent = "Phiến lá chét";
+
+        spot3.addEventListener("click", (e) => {
+          e.stopPropagation();
+          zoomToSpot("leaflet");
+        });
+      }
+
+      // ---- Build Micro Anatomy inside Spot 1 (Pulvinus) & Spot 2 (Sub-node) ----
+      function buildMicroInside() {
+        upperCellsLayer.innerHTML = "";
+        lowerCellsLayer.innerHTML = "";
+        particlesLayer.innerHTML = "";
+        subNodeCells.innerHTML = "";
+        lowerCellRefs.length = 0;
+        particles.length = 0;
+
+        // Spot 1: Upper & lower cells
+        const cols = 5;
+        const cellW = 62;
+        const gap = 6;
+        const startX = -((cols * cellW + (cols - 1) * gap) / 2);
+
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = startX + c * (cellW + gap);
+            const y = r === 0 ? -108 : -62;
+            el("rect", {
+              x, y, width: cellW, height: 42, rx: 12,
+              fill: "url(#upperCellFill)", stroke: "#166534", "stroke-width": 2.4
+            }, upperCellsLayer);
+            el("rect", {
+              x: x + 7, y: y + 7, width: cellW - 14, height: 28, rx: 8,
+              fill: "url(#vacuoleGrad)", opacity: 0.82
+            }, upperCellsLayer);
+          }
+        }
+
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = startX + c * (cellW + gap);
+            const y = r === 0 ? 20 : 66;
+            const baseH = 42;
+            const cell = el("rect", {
+              x, y, width: cellW, height: baseH, rx: 12,
+              fill: "#bbf7d0", stroke: "#15803d", "stroke-width": 2.4
+            }, lowerCellsLayer);
+            const vacuole = el("rect", {
+              x: x + 7, y: y + 7, width: cellW - 14, height: baseH - 14, rx: 8,
+              fill: "url(#vacuoleGrad)", opacity: 0.88
+            }, lowerCellsLayer);
+            lowerCellRefs.push({ cell, vacuole, x, y, w: cellW, baseH, row: r, col: c });
+          }
+        }
+
+        for (let i = 0; i < 20; i++) {
+          const isIon = i % 3 === 0;
+          const col = i % 5;
+          const baseX = startX + col * (cellW + gap) + cellW * 0.5 + (Math.random() - 0.5) * 26;
+          const insideY = 38 + (i % 2) * 38 + (Math.random() - 0.5) * 14;
+          const outsideY = 122 + (Math.random() - 0.5) * 18;
+
+          const node = el("circle", {
+            cx: baseX, cy: insideY, r: isIon ? 7 : 6.4,
+            fill: isIon ? "#fb923c" : "#0ea5e9",
+            stroke: isIon ? "#9a3412" : "#0369a1",
+            "stroke-width": 1.8
+          }, particlesLayer);
+
+          let label = null;
+          if (i < 6) {
+            label = el("text", {
+              x: baseX, y: insideY + 3, "text-anchor": "middle",
+              "font-size": isIon ? "8.5" : "7.2", "font-weight": "800",
+              fill: "#fff", "pointer-events": "none"
+            }, particlesLayer);
+            label.textContent = isIon ? "K⁺" : "H₂O";
+          }
+
+          particles.push({
+            node, label, baseX, insideY, outsideY,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.4 + Math.random() * 1.1
+          });
+        }
+
+        // Spot 2: Ring of motor cells around secondary pulvinus hub
+        for (let a = 0; a < 8; a++) {
+          const ang = (a / 8) * Math.PI * 2;
+          const cx = Math.cos(ang) * 86;
+          const cy = Math.sin(ang) * 86;
+          el("circle", {
+            cx, cy, r: 24,
+            fill: "#bbf7d0", stroke: "#15803d", "stroke-width": 3.2
+          }, subNodeCells);
+          el("circle", {
+            cx, cy, r: 12,
+            fill: "#38bdf8", opacity: 0.72
+          }, subNodeCells);
+        }
+      }
+
+      // ---- Ripple & Visual Shake ----
+      function spawnRippleAtEvent(e) {
+        const pt = plantSvg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const ctm = plantSvg.getScreenCTM();
+        if (!ctm) return;
+        const loc = pt.matrixTransform(ctm.inverse());
+
+        const ring = el("circle", {
+          cx: loc.x, cy: loc.y, r: 16,
+          fill: "none", stroke: "#0ea5e9", "stroke-width": 3.5,
+          class: "touch-ripple"
+        }, rippleLayer);
+        setTimeout(() => ring.remove(), 750);
+      }
+
+      function spawnRippleAtXY(x, y, color) {
+        const ring = el("circle", {
+          cx: x, cy: y, r: 18,
+          fill: "none", stroke: color, "stroke-width": 4,
+          class: "touch-ripple"
+        }, rippleLayer);
+        setTimeout(() => ring.remove(), 750);
+      }
+
+      function triggerVisualShake() {
+        viewportStack.classList.remove("shaking");
+        void viewportStack.offsetWidth;
+        viewportStack.classList.add("shaking");
+        try {
+          if (navigator.vibrate) navigator.vibrate([45, 30, 80]);
+        } catch (_) {}
+      }
+
+      function clearLeafletTimers() {
+        state.leafletTimers.forEach(id => clearTimeout(id));
+        state.leafletTimers = [];
+      }
+
+      // ---- Triggers ----
+      function triggerLightTouch(pinnaIdx = 1, pairIdx = 3) {
+        clearLeafletTimers();
+        state.phase = "closed-light";
+        state.recoverTimer = 0;
+        state.flowMode = "out";
+        state.flowTimer = 2.0;
+        state.signalProgress = 0.0;
+
+        state.targetTurgor = 0.62;
+        state.targetPetioleAngle = -1;
+
+        const p = PINNA_CONFIG[pinnaIdx];
+        for (let i = 0; i < p.pairs; i++) {
+          const dist = Math.abs(i - pairIdx);
+          const tid = setTimeout(() => {
+            state.leafletTarget[pinnaIdx][i] = 1;
+          }, dist * 130);
+          state.leafletTimers.push(tid);
+        }
+
+        btnRecover.disabled = false;
+        if (!state.zoomSpot) {
+          touchHint.textContent = "Nhánh vừa chạm đang cụp dần • Bấm Kính lúp để chọn điểm soi";
+        }
+        updateStatusUI();
+      }
+
+      function triggerStrongTouch(originPinna = 1, originPair = 3) {
+        clearLeafletTimers();
+        triggerVisualShake();
+
+        state.phase = "closed-strong";
+        state.recoverTimer = 0;
+        state.flowMode = "out";
+        state.flowTimer = 2.4;
+        state.signalProgress = 0.0;
+
+        state.targetTurgor = 0.14;
+        state.targetPetioleAngle = 36;
+
+        PINNA_CONFIG.forEach((p, pIdx) => {
+          const branchDelay = Math.abs(pIdx - originPinna) * 110;
+          for (let i = 0; i < p.pairs; i++) {
+            const pairDelay = Math.abs(i - originPair) * 65;
+            const tid = setTimeout(() => {
+              state.leafletTarget[pIdx][i] = 1;
+            }, branchDelay + pairDelay);
+            state.leafletTimers.push(tid);
+          }
+        });
+
+        btnRecover.disabled = false;
+        if (!state.zoomSpot) {
+          touchHint.textContent = "Toàn bộ lá cụp & cuống gập! Bấm Kính lúp để chọn điểm soi";
+        }
+        updateStatusUI();
+      }
+
+      function startRecovery() {
+        clearLeafletTimers();
+        if (state.phase === "open" || state.phase === "recovering") return;
+
+        state.phase = "recovering";
+        state.recoverElapsed = 0;
+        state.flowMode = "in";
+        state.flowTimer = 3.0;
+        state.targetTurgor = 1.0;
+        state.targetPetioleAngle = -10;
+
+        PINNA_CONFIG.forEach((p, pIdx) => {
+          for (let i = 0; i < p.pairs; i++) {
+            const tid = setTimeout(() => {
+              state.leafletTarget[pIdx][i] = 0;
+            }, i * 160 + pIdx * 90);
+            state.leafletTimers.push(tid);
+          }
+        });
+
+        btnRecover.disabled = true;
+        updateStatusUI();
+      }
+
+      function resetAll() {
+        clearLeafletTimers();
+        state.phase = "open";
+        state.turgor = 1.0;
+        state.targetTurgor = 1.0;
+        state.petioleAngle = -10;
+        state.targetPetioleAngle = -10;
+        state.recoverTimer = 0;
+        state.recoverElapsed = 0;
+        state.flowMode = "none";
+        state.flowTimer = 0;
+        state.signalProgress = -1;
+
+        PINNA_CONFIG.forEach((p, pIdx) => {
+          for (let i = 0; i < p.pairs; i++) {
+            state.leafletClose[pIdx][i] = 0;
+            state.leafletTarget[pIdx][i] = 0;
+          }
+        });
+
+        recoveryProgress.style.width = "0%";
+        btnRecover.disabled = true;
+        if (!state.zoomSpot) {
+          touchHint.textContent = state.inspectMode
+            ? "Bấm vào 1 trong 3 điểm đang phát sáng trên cây để soi!"
+            : "Chạm lá = chạm nhẹ • Bấm Kính lúp để chọn điểm soi";
+        }
+        updateStatusUI();
+      }
+
+      function updateStatusUI() {
+        if (state.phase === "open") {
+          statusText.innerHTML = 'Trạng thái: <strong>Lá đang mở bình thường</strong>';
+        } else if (state.phase === "closed-light") {
+          statusText.innerHTML = 'Trạng thái: <strong style="color:#0369a1;">Chạm nhẹ (Lan truyền trên 1 nhánh)</strong>';
+        } else if (state.phase === "closed-strong") {
+          statusText.innerHTML = 'Trạng thái: <strong style="color:#b45309;">Tác động mạnh (Toàn bộ lá cụp &amp; gập)</strong>';
+        } else if (state.phase === "recovering") {
+          statusText.innerHTML = 'Trạng thái: <strong style="color:#3730a3;">Đang phục hồi sức trương…</strong>';
+        }
+      }
+
+      // ---- Phone Shake Sensor (DeviceMotion API) ----
+      function stopShakeListener(labelText = "Bật cảm biến rung") {
+        state.shakeEnabled = false;
+        state.gotMotionEvent = false;
+        state.lastAcc = null;
+        if (state.motionCheckTimer) {
+          clearTimeout(state.motionCheckTimer);
+          state.motionCheckTimer = null;
+        }
+        window.removeEventListener("devicemotion", handleDeviceMotion);
+        shakeSensorBtn.classList.remove("active");
+        shakeSensorText.textContent = labelText;
+      }
+
+      function handleDeviceMotion(e) {
+        if (!state.shakeEnabled) return;
+        const acc = e.accelerationIncludingGravity || e.acceleration;
+        if (!acc) return;
+
+        const ax = acc.x ?? 0;
+        const ay = acc.y ?? 0;
+        const az = acc.z ?? 0;
+        if (ax !== 0 || ay !== 0 || az !== 0) state.gotMotionEvent = true;
+
+        if (!state.lastAcc) {
+          state.lastAcc = { x: ax, y: ay, z: az };
+          return;
+        }
+
+        const delta =
+          Math.abs(ax - state.lastAcc.x) +
+          Math.abs(ay - state.lastAcc.y) +
+          Math.abs(az - state.lastAcc.z);
+        state.lastAcc = { x: ax, y: ay, z: az };
+
+        const now = Date.now();
+        if (delta > 16 && now - state.lastShakeTime > 1100) {
+          state.lastShakeTime = now;
+          triggerStrongTouch(1, 3);
+        }
+      }
+
+      shakeSensorBtn.addEventListener("click", async () => {
+        if (state.shakeEnabled) {
+          stopShakeListener("Bật cảm biến rung");
+          return;
+        }
+
+        const isSecure = window.isSecureContext || location.hostname === "localhost";
+        if (location.protocol === "file:") {
+          shakeSensorText.textContent = "Cần link HTTPS (file tải về bị chặn)";
+          touchHint.textContent = "Trình duyệt chặn cảm biến rung ở file tải về — hãy dùng nút Tác động mạnh / Rung";
+          return;
+        }
+        if (!isSecure) {
+          shakeSensorText.textContent = "Cần mở qua HTTPS";
+          return;
+        }
+        if (typeof DeviceMotionEvent === "undefined") {
+          shakeSensorText.textContent = "Thiết bị không hỗ trợ cảm biến";
+          return;
+        }
+
+        if (typeof DeviceMotionEvent.requestPermission === "function") {
+          try {
+            const res = await DeviceMotionEvent.requestPermission();
+            if (res !== "granted") {
+              shakeSensorText.textContent = "Bị chặn quyền (dùng nút bên dưới)";
+              return;
+            }
+          } catch (_) {
+            shakeSensorText.textContent = "Cần mở trực tiếp bằng HTTPS";
+            return;
+          }
+        }
+
+        state.shakeEnabled = true;
+        state.gotMotionEvent = false;
+        state.lastAcc = null;
+        window.addEventListener("devicemotion", handleDeviceMotion);
+        shakeSensorBtn.classList.add("active");
+        shakeSensorText.textContent = "Đang kiểm tra cảm biến…";
+
+        state.motionCheckTimer = setTimeout(() => {
+          if (!state.gotMotionEvent) {
+            stopShakeListener("Không nhận tín hiệu rung");
+          } else {
+            shakeSensorText.textContent = "Đang nghe rung (Lắc máy!)";
+          }
+        }, 1200);
+      });
+
+      // ---- Compute target camera viewBox live for any of the 3 spots ----
+      function getTargetViewBox() {
+        if (!state.zoomSpot || state.targetZoom === 0) return VB_MACRO;
+        if (state.zoomSpot === "pulvinus") {
+          return { x: 88, y: 194, w: 54, h: 36 };
+        }
+        if (state.zoomSpot === "subnode") {
+          const w = localToSvgWorld(hotspotSubNode, 0, 0);
+          return { x: w.x - 24, y: w.y - 16, w: 48, h: 32 };
+        }
+        if (state.zoomSpot === "leaflet" && leafletSpotTarget) {
+          const w = localToSvgWorld(leafletSpotTarget, 0, 0);
+          return { x: w.x - 22, y: w.y - 15, w: 44, h: 30 };
+        }
+        return VB_MACRO;
+      }
+
+      // ---- Main Animation Loop ----
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const sec = now / 1000;
+
+        // 1. Update biological turgor & petiole angle FIRST so hotspot world coords are fresh
+        const lerpRate = state.phase === "recovering" ? 1.8 : 4.2;
+        state.turgor += (state.targetTurgor - state.turgor) * Math.min(1, dt * lerpRate);
+        state.petioleAngle += (state.targetPetioleAngle - state.petioleAngle) * Math.min(1, dt * lerpRate);
+        petioleGroup.setAttribute("transform", `translate(114, 212) rotate(${state.petioleAngle.toFixed(2)})`);
+
+        // Keep leaflet hotspot splash synced to real leaflet pair coordinate
+        if (leafletSpotTarget) {
+          const ptLocal = leafletSpotTarget.getCTM();
+          const pGroupCtm = petioleGroup.getCTM();
+          if (ptLocal && pGroupCtm) {
+            const p = plantSvg.createSVGPoint();
+            p.x = 0; p.y = 0;
+            const inPetiole = p.matrixTransform(ptLocal).matrixTransform(pGroupCtm.inverse());
+            leafletSpotAnchor.setAttribute("transform", `translate(${inPetiole.x.toFixed(1)}, ${inPetiole.y.toFixed(1)})`);
+          }
+        }
+
+        // 2. Smoothly animate single-SVG camera viewBox toward active hotspot or macro
+        const targetVB = getTargetViewBox();
+        const camLerp = Math.min(1, dt * 6.0);
+        state.activeVB.x += (targetVB.x - state.activeVB.x) * camLerp;
+        state.activeVB.y += (targetVB.y - state.activeVB.y) * camLerp;
+        state.activeVB.w += (targetVB.w - state.activeVB.w) * camLerp;
+        state.activeVB.h += (targetVB.h - state.activeVB.h) * camLerp;
+        plantSvg.setAttribute(
+          "viewBox",
+          `${state.activeVB.x.toFixed(2)} ${state.activeVB.y.toFixed(2)} ${state.activeVB.w.toFixed(2)} ${state.activeVB.h.toFixed(2)}`
+        );
+
+        state.zoom += (state.targetZoom - state.zoom) * Math.min(1, dt * 5.6);
+        const microFade = Math.max(0, Math.min(1, (state.zoom - 0.14) / 0.52));
+
+        // Cross-fade the exact micro anatomy of the active spot
+        microInsideGroup.setAttribute("opacity", state.zoomSpot === "pulvinus" ? microFade.toFixed(3) : "0");
+        pulvinusSkinOuter.setAttribute("opacity", state.zoomSpot === "pulvinus" ? (1 - microFade * 0.92).toFixed(3) : "1");
+        pulvinusDotCenter.setAttribute("opacity", state.zoomSpot === "pulvinus" ? (1 - microFade).toFixed(3) : "1");
+
+        microSubNodeGroup.setAttribute("opacity", state.zoomSpot === "subnode" ? microFade.toFixed(3) : "0");
+        subNodeSkin.setAttribute("opacity", state.zoomSpot === "subnode" ? (1 - microFade * 0.9).toFixed(3) : "1");
+
+        if (microLeafletGroup) {
+          microLeafletGroup.setAttribute("opacity", state.zoomSpot === "leaflet" ? microFade.toFixed(3) : "0");
+        }
+
+        if (state.showLabels) {
+          macroAnnoPetiole.style.opacity = (1 - microFade).toFixed(3);
+          macroAnnoOthers.style.opacity = (1 - microFade).toFixed(3);
+          microAnnotations.setAttribute("opacity", state.zoomSpot === "pulvinus" ? microFade.toFixed(3) : "0");
+          subNodeLabels.setAttribute("opacity", state.zoomSpot === "subnode" ? microFade.toFixed(3) : "0");
+          if (leafletLabelsGroup) {
+            leafletLabelsGroup.setAttribute("opacity", state.zoomSpot === "leaflet" ? microFade.toFixed(3) : "0");
+          }
+        }
+
+        // Hub pulse wave for Spot 2 during touch
+        if (state.signalProgress >= 0) {
+          state.signalProgress += dt * 1.9;
+          if (state.signalProgress <= 1) {
+            const t = state.signalProgress;
+            const sx = 214 * (1 - t);
+            const sy = -20 * (1 - t) - Math.sin(t * Math.PI) * 14;
+            petioleSignal.setAttribute("cx", sx.toFixed(1));
+            petioleSignal.setAttribute("cy", sy.toFixed(1));
+            petioleSignal.setAttribute("opacity", (1 - t * 0.25).toFixed(2));
+            hubPulseRing.setAttribute("r", (44 + t * 90).toFixed(1));
+            hubPulseRing.setAttribute("opacity", (1 - t).toFixed(2));
+          } else {
+            petioleSignal.setAttribute("opacity", "0");
+            hubPulseRing.setAttribute("opacity", "0");
+            state.signalProgress = -1;
+          }
+        }
+
+        // 3. Leaflets folding smoothly
+        PINNA_CONFIG.forEach((p, pIdx) => {
+          for (let i = 0; i < p.pairs; i++) {
+            const cur = state.leafletClose[pIdx][i];
+            const tgt = state.leafletTarget[pIdx][i];
+            const spd = tgt > cur ? 8.5 : 2.6;
+            const next = cur + (tgt - cur) * Math.min(1, dt * spd);
+            state.leafletClose[pIdx][i] = next;
+
+            const ref = leafletRefs[pIdx][i];
+            const ang = 72 - 66 * next;
+            const sy = 1 - next * 0.58;
+
+            ref.topLeaf.el.setAttribute(
+              "transform",
+              `translate(${ref.topLeaf.lx}, 0) rotate(${(-ang).toFixed(2)}) scale(1, ${sy.toFixed(2)})`
+            );
+            ref.botLeaf.el.setAttribute(
+              "transform",
+              `translate(${ref.botLeaf.lx}, 0) rotate(${ang.toFixed(2)}) scale(1, ${sy.toFixed(2)})`
+            );
+          }
+        });
+
+        // 4. Lower cells shrinking inside Spot 1 (bệ lá)
+        const flaccid = 1 - state.turgor;
+        lowerCellRefs.forEach((c) => {
+          const shrinkH = c.baseH * (1 - flaccid * 0.48);
+          const offsetY = c.row === 0 ? c.y : c.y - flaccid * 18;
+          c.cell.setAttribute("y", offsetY.toFixed(1));
+          c.cell.setAttribute("height", shrinkH.toFixed(1));
+          c.cell.setAttribute("fill", flaccid > 0.35 ? "#fed7aa" : "#bbf7d0");
+          c.cell.setAttribute("stroke", flaccid > 0.35 ? "#c2410c" : "#15803d");
+
+          const vH = Math.max(8, shrinkH - 14);
+          c.vacuole.setAttribute("y", (offsetY + 7).toFixed(1));
+          c.vacuole.setAttribute("height", vH.toFixed(1));
+          c.vacuole.setAttribute("opacity", (0.88 - flaccid * 0.44).toFixed(2));
+        });
+
+        const botMid = 134 - flaccid * 34;
+        const botEnd = 88 - flaccid * 22;
+        pulvinusCutawayWall.setAttribute(
+          "d",
+          `M -195 -112 C -90 -142, 90 -142, 195 -88 L 195 ${botEnd.toFixed(1)} C 90 ${botMid.toFixed(1)}, -90 ${botMid.toFixed(1)}, -195 104 Z`
+        );
+
+        if (state.flowTimer > 0) {
+          state.flowTimer -= dt;
+          if (state.flowTimer <= 0) state.flowMode = "none";
+        }
+        flowArrowsOut.setAttribute("opacity", state.flowMode === "out" ? (0.55 + Math.sin(sec * 8) * 0.38).toFixed(2) : "0");
+        flowArrowsIn.setAttribute("opacity", state.flowMode === "in" ? (0.55 + Math.sin(sec * 8) * 0.38).toFixed(2) : "0");
+
+        particles.forEach((pt) => {
+          const driftX = Math.sin(sec * pt.speed + pt.phase) * 7;
+          const driftY = Math.cos(sec * pt.speed * 0.9 + pt.phase) * 4;
+          const yPos = pt.insideY + (pt.outsideY - pt.insideY) * flaccid + driftY;
+          const xPos = pt.baseX + driftX;
+
+          pt.node.setAttribute("cx", xPos.toFixed(1));
+          pt.node.setAttribute("cy", yPos.toFixed(1));
+          if (pt.label) {
+            pt.label.setAttribute("x", xPos.toFixed(1));
+            pt.label.setAttribute("y", (yPos + 2.8).toFixed(1));
+          }
+        });
+
+        const pct = Math.round(state.turgor * 100);
+        botTurgorVal.textContent = `${pct}%`;
+        hudChipB.classList.toggle("amber", pct < 55);
+
+        // 5. Auto-recovery progress bar
+        if ((state.phase === "closed-light" || state.phase === "closed-strong") && state.autoRecover) {
+          state.recoverTimer += dt;
+          const prog = Math.min(100, (state.recoverTimer / state.recoverWaitDuration) * 100);
+          recoveryProgress.style.width = `${prog.toFixed(1)}%`;
+          if (state.recoverTimer >= state.recoverWaitDuration) {
+            startRecovery();
+          }
+        } else if (state.phase === "recovering") {
+          state.recoverElapsed += dt;
+          const prog = Math.max(0, 100 - (state.recoverElapsed / state.recoverDuration) * 100);
+          recoveryProgress.style.width = `${prog.toFixed(1)}%`;
+          if (state.recoverElapsed >= state.recoverDuration && Math.abs(state.turgor - 1) < 0.03) {
+            state.phase = "open";
+            state.turgor = 1;
+            recoveryProgress.style.width = "0%";
+            updateStatusUI();
+          }
+        } else if (state.phase === "open") {
+          recoveryProgress.style.width = "0%";
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // ---- Controls Wiring ----
+      btnTouchLight.addEventListener("click", () => {
+        if (!state.zoomSpot) spawnRippleAtXY(365, 165, "#0ea5e9");
+        triggerLightTouch(1, 3);
+      });
+
+      btnTouchStrong.addEventListener("click", () => {
+        if (!state.zoomSpot) spawnRippleAtXY(330, 190, "#f59e0b");
+        triggerStrongTouch(1, 3);
+      });
+
+      btnRecover.addEventListener("click", startRecovery);
+      resetAllBtn.addEventListener("click", resetAll);
+
+      autoRecoverChk.addEventListener("change", (e) => {
+        state.autoRecover = e.target.checked;
+        if (!state.autoRecover && (state.phase === "closed-light" || state.phase === "closed-strong")) {
+          state.recoverTimer = 0;
+          recoveryProgress.style.width = "0%";
+        }
+      });
+
+      toggleLabelsBtn.addEventListener("click", () => {
+        state.showLabels = !state.showLabels;
+        document.body.classList.toggle("hide-labels", !state.showLabels);
+        toggleLabelsBtn.classList.toggle("active", state.showLabels);
+        toggleLabelsBtn.setAttribute("aria-pressed", String(state.showLabels));
+        toggleLabelsText.textContent = state.showLabels ? "Đang hiện chú thích" : "Hiện chú thích";
+        toggleLabelsBtn.querySelector("svg").innerHTML = state.showLabels
+          ? '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
+          : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      });
+
+      // ---- Init ----
+      buildPlant();
+      buildMicroInside();
+      updateLensFab();
+      updateStatusUI();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
