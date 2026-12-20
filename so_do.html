@@ -376,9 +376,9 @@
 
   <div id="start-screen" class="fixed inset-0 z-[70] flex items-center justify-center p-6">
     <div id="start-card" class="start-card wood-plaque rounded-3xl px-8 py-10 max-w-md w-full text-center">
-      <div class="text-xs font-extrabold uppercase tracking-widest text-amber-800 mb-2">Hoạt động tương tác</div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-950 leading-tight mb-3">Bài 15: Cảm ứng ở thực vật</h2>
-      <p class="text-sm text-amber-900/80 font-medium mb-7">Kéo thẻ tiếng Việt vào đúng vị trí trên sơ đồ dây leo. Khi thả đúng, tên tiếng Anh sẽ hiện ra và nhánh leo mọc tiếp.</p>
+      <div id="start-kicker" class="text-xs font-extrabold uppercase tracking-widest text-amber-800 mb-2">Hoạt động tương tác</div>
+      <h2 id="start-title" class="text-2xl sm:text-3xl font-extrabold text-amber-950 leading-tight mb-3">Bài 15: Cảm ứng ở thực vật</h2>
+      <p id="start-desc" class="text-sm text-amber-900/80 font-medium mb-7">Kéo thẻ tiếng Việt vào đúng vị trí trên sơ đồ dây leo. Khi thả đúng, tên tiếng Anh sẽ hiện ra và nhánh leo mọc tiếp.</p>
       <button id="btn-start" type="button" class="px-8 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white text-base font-extrabold shadow-lg transition">
         Bắt đầu
       </button>
@@ -394,19 +394,21 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-sm sm:text-base font-extrabold text-amber-50 leading-tight">
+          <h1 id="header-title" class="text-sm sm:text-base font-extrabold text-amber-50 leading-tight">
             Bài 15: Cảm ứng ở thực vật
           </h1>
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
-
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-lang" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-50 border border-amber-800/40 text-amber-950 text-xs sm:text-sm font-bold shadow-sm transition" title="Switch language / Đổi ngôn ngữ">
+          VI / EN
+        </button>
         <button id="btn-reset" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-50 border border-amber-800/40 text-amber-950 text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
-          Chơi lại
+          <span id="btn-reset-label">Chơi lại</span>
         </button>
       </div>
     </div>
@@ -456,7 +458,7 @@
                   </div>
                   
                   <div id="name-tropism" class="vi-name text-sm sm:text-base font-extrabold text-amber-950 min-h-[20px]"></div>
-                  <div class="text-[11px] text-amber-800 font-medium">Vận động định hướng</div>
+                  <div id="sub-tropism" class="text-[11px] text-amber-800 font-medium">Vận động định hướng</div>
                   <div id="en-tropism" class="mt-2.5 min-h-[34px] w-full flex items-center justify-center">
                     
                   </div>
@@ -475,7 +477,7 @@
                   </div>
                   
                   <div id="name-nastic" class="vi-name text-sm sm:text-base font-extrabold text-amber-950 min-h-[20px]"></div>
-                  <div class="text-[11px] text-amber-800 font-medium">Vận động không hướng</div>
+                  <div id="sub-nastic" class="text-[11px] text-amber-800 font-medium">Vận động không hướng</div>
                   <div id="en-nastic" class="mt-2.5 min-h-[34px] w-full flex items-center justify-center">
                     
                   </div>
@@ -1158,6 +1160,108 @@
     document.getElementById('btn-reset').addEventListener('click', resetGame);
 
     renderTray();
+  </script>
+
+  <script>
+    (() => {
+      const LANG_KEY = 'bai15_lang';
+      const VI_TO_EN = {
+        'Cảm ứng ở thực vật': 'Plant responses',
+        'Hướng động': 'Tropism',
+        'Ứng động': 'Nastic movement',
+        'Hướng sáng': 'Phototropism',
+        'Hướng nước': 'Hydrotropism',
+        'Hướng hoá': 'Chemotropism',
+        'Hướng trọng lực': 'Gravitropism',
+        'Hướng tiếp xúc': 'Thigmotropism',
+        'Ứng động sinh trưởng': 'Growth nastic movement',
+        'Ứng động không sinh trưởng': 'Non-growth nastic movement'
+      };
+      const EN_TO_VI = {};
+      Object.entries(VI_TO_EN).forEach(([vi, en]) => { EN_TO_VI[en] = vi; });
+
+      let currentLang = 'vi';
+      let applying = false;
+
+      function applyStatic(lang) {
+        document.documentElement.lang = lang;
+        document.title = lang === 'en'
+          ? 'Lesson 15: Plant Responses — Interactive Diagram'
+          : 'Bài 15: Cảm ứng ở thực vật';
+        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        set('btn-lang', lang === 'en' ? 'EN / VI' : 'VI / EN');
+        set('start-kicker', lang === 'en' ? 'Interactive Activity' : 'Hoạt động tương tác');
+        set('start-title', lang === 'en' ? 'Lesson 15: Plant Responses' : 'Bài 15: Cảm ứng ở thực vật');
+        set('start-desc', lang === 'en'
+          ? 'Drag each term card into its correct spot on the vine diagram. When placed correctly, the matching term appears and the vine grows further.'
+          : 'Kéo thẻ tiếng Việt vào đúng vị trí trên sơ đồ dây leo. Khi thả đúng, tên tiếng Anh sẽ hiện ra và nhánh leo mọc tiếp.');
+        set('btn-start', lang === 'en' ? 'Start' : 'Bắt đầu');
+        set('header-title', lang === 'en' ? 'Lesson 15: Plant Responses' : 'Bài 15: Cảm ứng ở thực vật');
+        set('btn-reset-label', lang === 'en' ? 'Play again' : 'Chơi lại');
+        set('sub-tropism', lang === 'en' ? 'Directional movement' : 'Vận động định hướng');
+        set('sub-nastic', lang === 'en' ? 'Non-directional movement' : 'Vận động không hướng');
+      }
+
+      function applyDynamic(lang) {
+        if (applying) return;
+        applying = true;
+        try {
+          const dict = lang === 'en' ? VI_TO_EN : EN_TO_VI;
+          // Tray title
+          const trayTitle = document.getElementById('tray-title');
+          if (trayTitle) {
+            const txt = trayTitle.textContent.trim();
+            if (lang === 'en' && txt === 'Khay thẻ') trayTitle.textContent = 'Card tray';
+            if (lang === 'en' && txt === 'Bảng từ vựng') trayTitle.textContent = 'Vocabulary';
+            if (lang === 'vi' && txt === 'Card tray') trayTitle.textContent = 'Khay thẻ';
+            if (lang === 'vi' && txt === 'Vocabulary') trayTitle.textContent = 'Bảng từ vựng';
+          }
+          // "Nghe tất cả" button
+          document.querySelectorAll('.vocab-all').forEach(btn => {
+            btn.textContent = lang === 'en' ? 'Listen all' : 'Nghe tất cả';
+          });
+          // Drag cards display text (data-label remains canonical VI for drag/drop!)
+          document.querySelectorAll('.drag-card').forEach(card => {
+            const key = card.dataset.label;
+            if (!key) return;
+            const target = lang === 'en' ? (VI_TO_EN[key] || key) : key;
+            if (card.textContent !== target) card.textContent = target;
+          });
+          // Placed slot labels
+          document.querySelectorAll('.vi-name').forEach(el => {
+            const txt = el.textContent.trim();
+            if (dict[txt]) el.textContent = dict[txt];
+          });
+        } finally {
+          applying = false;
+        }
+      }
+
+      function applyLang(lang) {
+        currentLang = (lang === 'en') ? 'en' : 'vi';
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (_) {}
+        applyStatic(currentLang);
+        applyDynamic(currentLang);
+      }
+
+      const observer = new MutationObserver(() => {
+        if (currentLang === 'en' && !applying) {
+          applyDynamic('en');
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      const btnLang = document.getElementById('btn-lang');
+      if (btnLang) {
+        btnLang.addEventListener('click', () => {
+          applyLang(currentLang === 'en' ? 'vi' : 'en');
+        });
+      }
+
+      let initial = 'vi';
+      try { initial = localStorage.getItem(LANG_KEY) || 'vi'; } catch (_) {}
+      applyLang(initial);
+    })();
   </script>
 </body>
 </html>

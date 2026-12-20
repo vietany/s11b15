@@ -667,12 +667,15 @@
           </svg>
         </div>
         <div>
-          <h1>Cảm ứng ở cây xấu hổ (<em>Mimosa pudica</em>)</h1>
-          <p>Mô phỏng tương tác Sinh học THPT • Ứng động không sinh trưởng</p>
+          <h1 id="brandTitle">Cảm ứng ở cây xấu hổ (<em>Mimosa pudica</em>)</h1>
+          <p id="brandSub">Mô phỏng tương tác Sinh học THPT • Ứng động không sinh trưởng</p>
         </div>
       </div>
 
       <div class="top-actions">
+        <button id="langToggleBtn" class="btn btn-outline" type="button" title="Switch language / Đổi ngôn ngữ">
+          VI / EN
+        </button>
         <button id="toggleLabelsBtn" class="btn btn-outline" type="button" aria-pressed="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
@@ -687,7 +690,7 @@
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
             <path d="M3 3v5h5"/>
           </svg>
-          Làm lại / Reset
+          <span id="resetAllText">Làm lại / Reset</span>
         </button>
       </div>
     </header>
@@ -952,14 +955,14 @@
             <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
             <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L3.3 17a2 2 0 0 1 2.8-2.8L8 16"/>
           </svg>
-          Chạm nhẹ
+          <span id="btnTouchLightText">Chạm nhẹ</span>
         </button>
 
         <button id="btnTouchStrong" class="btn btn-strong" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
           </svg>
-          Tác động mạnh / Rung
+          <span id="btnTouchStrongText">Tác động mạnh / Rung</span>
         </button>
 
         <button id="btnRecover" class="btn btn-recover" type="button" disabled>
@@ -967,7 +970,7 @@
             <path d="M12 3a9 9 0 1 0 9 9"/>
             <path d="M12 7v5l3 3"/>
           </svg>
-          Đợi phục hồi
+          <span id="btnRecoverText">Đợi phục hồi</span>
         </button>
       </div>
 
@@ -977,7 +980,7 @@
           <span id="statusText">Trạng thái: <strong>Lá đang mở bình thường</strong></span>
           <label class="auto-toggle">
             <input id="autoRecoverChk" type="checkbox" checked />
-            Tự phục hồi sau 5s
+            <span id="autoRecoverText">Tự phục hồi sau 5s</span>
           </label>
         </div>
         <div class="progress-track" aria-label="Tiến trình thời gian phục hồi">
@@ -1957,6 +1960,164 @@
       updateLensFab();
       updateStatusUI();
       requestAnimationFrame(tick);
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const LANG_KEY = 'bai15_lang';
+      const MAP_EXACT = {
+        'Quan sát bên ngoài (Cành cây xấu hổ)': 'External View (Sensitive Plant Branch)',
+        'Vi mô: Thể gối gốc (Bệ lá)': 'Microscopic: Primary Pulvinus (Leaf Base)',
+        'Vi mô: Khớp cuống phụ (Thể gối nhỏ)': 'Microscopic: Secondary Pulvinus (Joint)',
+        'Vi mô: Phiến lá chét (Biểu bì & khí khổng)': 'Microscopic: Leaflet Blade (Epidermis & Stomata)',
+        'Chạm lá = chạm nhẹ • Bấm Kính lúp để chọn điểm soi': 'Tap leaf = light touch • Click Magnifier to pick a zoom spot',
+        'Bấm vào 1 trong 3 điểm đang phát sáng trên cây để soi!': 'Click one of the 3 glowing spots on the plant to zoom in!',
+        'Nhánh vừa chạm đang cụp dần • Bấm Kính lúp để chọn điểm soi': 'Touched branch is folding • Click Magnifier to zoom in',
+        'Toàn bộ lá cụp & cuống gập! Bấm Kính lúp để chọn điểm soi': 'All leaflets folded & petiole drooped! Click Magnifier to zoom in',
+        'Soi kính lúp': 'Magnifier',
+        'Đang chọn điểm soi': 'Picking spot…',
+        'Thu nhỏ': 'Zoom out',
+        'Hiện chú thích': 'Show labels',
+        'Đang hiện chú thích': 'Labels shown',
+        'Bật cảm biến rung': 'Enable shake sensor',
+        'Đang kiểm tra cảm biến…': 'Checking sensor…',
+        'Đang nghe rung (Lắc máy!)': 'Listening for shake…',
+        'Không nhận tín hiệu rung': 'No shake detected',
+        'Cần link HTTPS (file tải về bị chặn)': 'HTTPS required (local file blocked)',
+        'Cần mở qua HTTPS': 'Open via HTTPS',
+        'Thiết bị không hỗ trợ cảm biến': 'Sensor not supported',
+        'Bị chặn quyền (dùng nút bên dưới)': 'Permission denied (use button below)',
+        'Cần mở trực tiếp bằng HTTPS': 'Open directly via HTTPS',
+        'Trình duyệt chặn cảm biến rung ở file tải về — hãy dùng nút Tác động mạnh / Rung': 'Shake sensor blocked on local file — use Strong Touch / Shake button',
+        'Cuống chính': 'Main petiole',
+        'Cuống phụ': 'Secondary petiole',
+        'Cặp lá chét': 'Leaflet pair',
+        'Bệ lá (Thể gối)': 'Pulvinus (Base)',
+        'Khớp cuống phụ': 'Secondary joint',
+        'Phiến lá chét': 'Leaflet blade',
+        'Khớp cuống phụ (Thể gối nhỏ)': 'Secondary Pulvinus (Small joint)',
+        'Phân phối xung đến 4 nhánh': 'Distributes signal to 4 branches',
+        'Tế bào mặt trên (Giữ nguyên)': 'Upper cells (Unchanged)',
+        'Bó mạch': 'Vascular bundle',
+        'Tế bào mặt dưới (H₂O & K⁺)': 'Lower cells (H₂O & K⁺)',
+        'Khoang gian bào': 'Intercellular space',
+        'Tế bào biểu bì & lục lạp': 'Epidermal cells & chloroplasts',
+        'Khí khổng (Lỗ khí)': 'Stoma (Pore)'
+      };
+      const MAP_REV = {};
+      Object.entries(MAP_EXACT).forEach(([vi, en]) => { MAP_REV[en] = vi; });
+
+      const HTML_REPLACE_EN = [
+        ['Trạng thái: <strong>Lá đang mở bình thường</strong>', 'Status: <strong>Leaves open normally</strong>'],
+        ['Trạng thái: <strong style="color:#0369a1;">Chạm nhẹ (Lan truyền trên 1 nhánh)</strong>', 'Status: <strong style="color:#0369a1;">Light touch (Spreading on 1 branch)</strong>'],
+        ['Trạng thái: <strong style="color:#b45309;">Tác động mạnh (Toàn bộ lá cụp &amp; gập)</strong>', 'Status: <strong style="color:#b45309;">Strong touch (All leaves folded &amp; drooped)</strong>'],
+        ['Trạng thái: <strong style="color:#3730a3;">Đang phục hồi sức trương…</strong>', 'Status: <strong style="color:#3730a3;">Recovering turgor pressure…</strong>'],
+        ['Mặt trên: <strong>100%</strong>', 'Upper side: <strong>100%</strong>'],
+        ['Mặt dưới: <strong id="botTurgorVal">', 'Lower side: <strong id="botTurgorVal">'],
+        ['<strong>Trạm phân phối xung</strong> → 4 nhánh lá', '<strong>Signal hub</strong> → 4 leaf branches'],
+        ['<strong>Tế bào biểu bì xanh</strong> &amp; lỗ khí', '<strong>Green epidermal cells</strong> &amp; stomata'],
+        ['Nước (H₂O)', 'Water (H₂O)'],
+        ['Ion Kali (K⁺)', 'Potassium ions (K⁺)'],
+        ['↓ Ra ngoài: Xẹp', '↓ Out: Shrinks'],
+        ['↑ Đi vào: Căng', '↑ In: Swells']
+      ];
+
+      let currentLang = 'vi';
+      let applying = false;
+
+      function translateStatic(lang) {
+        document.documentElement.lang = lang;
+        document.title = lang === 'en'
+          ? 'Simulation: Mimosa pudica Response'
+          : 'Mô phỏng: Cảm ứng ở cây xấu hổ (Mimosa pudica)';
+        const langBtn = document.getElementById('langToggleBtn');
+        if (langBtn) langBtn.textContent = lang === 'en' ? 'EN / VI' : 'VI / EN';
+
+        const brandTitle = document.getElementById('brandTitle');
+        if (brandTitle) brandTitle.innerHTML = lang === 'en'
+          ? 'Sensitive Plant Response (<em>Mimosa pudica</em>)'
+          : 'Cảm ứng ở cây xấu hổ (<em>Mimosa pudica</em>)';
+        const brandSub = document.getElementById('brandSub');
+        if (brandSub) brandSub.textContent = lang === 'en'
+          ? 'Interactive High School Biology • Non-growth Nastic Movement'
+          : 'Mô phỏng tương tác Sinh học THPT • Ứng động không sinh trưởng';
+        const resetText = document.getElementById('resetAllText');
+        if (resetText) resetText.textContent = lang === 'en' ? 'Reset' : 'Làm lại / Reset';
+        const lightText = document.getElementById('btnTouchLightText');
+        if (lightText) lightText.textContent = lang === 'en' ? 'Light touch' : 'Chạm nhẹ';
+        const strongText = document.getElementById('btnTouchStrongText');
+        if (strongText) strongText.textContent = lang === 'en' ? 'Strong touch / Shake' : 'Tác động mạnh / Rung';
+        const recText = document.getElementById('btnRecoverText');
+        if (recText) recText.textContent = lang === 'en' ? 'Recover now' : 'Đợi phục hồi';
+        const autoText = document.getElementById('autoRecoverText');
+        if (autoText) autoText.textContent = lang === 'en' ? 'Auto-recover in 5s' : 'Tự phục hồi sau 5s';
+      }
+
+      function translateDynamic(lang) {
+        if (applying) return;
+        applying = true;
+        try {
+          const dict = lang === 'en' ? MAP_EXACT : MAP_REV;
+          const ids = ['viewTitle', 'touchHint', 'lensFabText', 'toggleLabelsText', 'shakeSensorText'];
+          ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const txt = el.textContent.trim();
+            if (dict[txt]) el.textContent = dict[txt];
+          });
+
+          // SVG text elements
+          document.querySelectorAll('#plantSvg text').forEach(t => {
+            const txt = t.textContent.trim();
+            if (dict[txt]) t.textContent = dict[txt];
+          });
+
+          // HTML fragments
+          const htmlTargets = [
+            document.getElementById('statusText'),
+            document.getElementById('hudChipA'),
+            document.getElementById('hudChipB'),
+            document.getElementById('zoomLegend')
+          ];
+          htmlTargets.forEach(el => {
+            if (!el) return;
+            let h = el.innerHTML;
+            HTML_REPLACE_EN.forEach(([vi, en]) => {
+              if (lang === 'en' && h.includes(vi)) h = h.split(vi).join(en);
+              if (lang === 'vi' && h.includes(en)) h = h.split(en).join(vi);
+            });
+            if (h !== el.innerHTML) el.innerHTML = h;
+          });
+        } finally {
+          applying = false;
+        }
+      }
+
+      function applyLang(lang) {
+        currentLang = (lang === 'en') ? 'en' : 'vi';
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (_) {}
+        translateStatic(currentLang);
+        translateDynamic(currentLang);
+      }
+
+      const observer = new MutationObserver(() => {
+        if (currentLang === 'en' && !applying) {
+          translateDynamic('en');
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+      const btn = document.getElementById('langToggleBtn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          applyLang(currentLang === 'en' ? 'vi' : 'en');
+        });
+      }
+
+      let initial = 'vi';
+      try { initial = localStorage.getItem(LANG_KEY) || 'vi'; } catch (_) {}
+      applyLang(initial);
     })();
   </script>
 </body>

@@ -136,24 +136,15 @@
       <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-md">
         🌱
       </div>
-      <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-950 tracking-tight leading-snug mb-3">
+      <h2 id="intro-title" class="text-xl sm:text-2xl font-extrabold text-emerald-950 tracking-tight leading-snug mb-3">
         Thí nghiệm mô phỏng hướng hoá
       </h2>
-      <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+      <p id="intro-desc" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
         Các em hãy thêm <strong class="text-emerald-700">chất dinh dưỡng</strong> và <strong class="text-purple-700">chất độc</strong> để xem phản ứng của cây nhé!
       </p>
 
-      <div class="flex items-center justify-center gap-4 mb-6 text-xs font-semibold">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Dinh dưỡng (hút rễ)
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200">
-          <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Chất độc (né xa)
-        </span>
-      </div>
-
       <button id="btn-start" type="button" class="pill-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-base font-bold shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2">
-        <span>Bắt đầu</span>
+        <span id="btn-start-label">Bắt đầu</span>
         <span>→</span>
       </button>
     </div>
@@ -167,12 +158,15 @@
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
           🌱
         </div>
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+        <h1 id="header-title" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
           Thí nghiệm mô phỏng hướng hoá
         </h1>
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="btn-lang" type="button" class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 text-slate-700 text-xs font-semibold shadow-sm transition" title="Switch language / Đổi ngôn ngữ">
+          VI / EN
+        </button>
         <button id="btn-help" type="button" class="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 text-slate-700 text-xs font-semibold shadow-sm transition" title="Xem lại hướng dẫn">
           Hướng dẫn
         </button>
@@ -201,12 +195,12 @@
         <div class="flex items-center gap-1.5 sm:gap-2">
           <button data-tool="nutrient" type="button" class="tool-btn pill-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold shadow-sm">
             <span class="w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-emerald-200"></span>
-            <span>Dinh dưỡng</span>
+            <span id="tool-nutrient-label">Dinh dưỡng</span>
           </button>
 
           <button data-tool="toxin" type="button" class="tool-btn pill-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-purple-300 text-xs sm:text-sm font-semibold">
             <span class="w-3 h-3 rounded-full bg-purple-600 ring-2 ring-purple-200"></span>
-            <span>Chất độc</span>
+            <span id="tool-toxin-label">Chất độc</span>
           </button>
 
           <button data-tool="erase" type="button" class="tool-btn pill-btn flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-rose-300 text-sm" title="Xoá chất">
@@ -238,20 +232,10 @@
   <div id="help-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl shadow-2xl border border-emerald-100 max-w-sm w-full p-6 text-center">
       <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-50 text-2xl flex items-center justify-center">📘</div>
-      <h3 class="text-lg font-extrabold text-slate-900 mb-2">Hướng dẫn</h3>
-      <p class="text-sm text-slate-600 leading-relaxed mb-4">
+      <h3 id="help-title" class="text-lg font-extrabold text-slate-900 mb-2">Hướng dẫn</h3>
+      <p id="help-desc" class="text-sm text-slate-600 leading-relaxed mb-4">
         Các em hãy thêm <strong class="text-emerald-700">chất dinh dưỡng</strong> và <strong class="text-purple-700">chất độc</strong> vào đất để xem phản ứng của cây nhé!
       </p>
-      <div class="space-y-2 text-left text-xs text-slate-700 mb-5">
-        <div class="flex items-center gap-2.5 bg-emerald-50 rounded-xl px-3 py-2 border border-emerald-100">
-          <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
-          <span><strong>Dinh dưỡng:</strong> rễ mọc cong về gần, cây lớn và ra hoa.</span>
-        </div>
-        <div class="flex items-center gap-2.5 bg-purple-50 rounded-xl px-3 py-2 border border-purple-100">
-          <span class="w-3 h-3 rounded-full bg-purple-600 shrink-0"></span>
-          <span><strong>Chất độc:</strong> rễ uốn né xa; trúng rễ sẽ tan đi; trúng gốc cây sẽ héo.</span>
-        </div>
-      </div>
       <button id="help-close" type="button" class="pill-btn w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
         Đã hiểu
       </button>
@@ -436,11 +420,12 @@
       }
 
       // ---------- Strong Nutrient Attraction + Circular Toxin Avoidance ----------
-      function getStrongNutrientPull(x, y) {
+      function getStrongNutrientPull(x, y, ignoredSet = null) {
         let fx = 0, fy = 0;
         let maxInfluence = 0;
         for (const s of sources) {
           if (s.type !== 'nutrient') continue;
+          if (ignoredSet && ignoredSet.has(s.id)) continue;
           const dx = s.x - x;
           const dy = s.y - y;
           const dist = Math.hypot(dx, dy) + 0.001;
@@ -522,6 +507,8 @@
           active: true,
           targetSourceId,
           arrived: false,
+          doneNutrition: false,
+          hitNutrients: new Set(),
           tangentSide: Math.random() < 0.5 ? 1 : -1,
           dying: false,
           decay: 0,
@@ -609,7 +596,7 @@
           let desiredAngle = Math.PI / 2;
           let wobbleAmp = 0.36;
 
-          if (targetSource && !r.arrived) {
+          if (targetSource && !r.arrived && !r.doneNutrition) {
             const dx = targetSource.x - tip.x;
             const dy = targetSource.y - tip.y;
             const dist = Math.hypot(dx, dy);
@@ -619,27 +606,60 @@
 
             if (dist < 15) {
               r.arrived = true;
-              r.maxAge = Math.min(r.maxAge, r.age + 14);
-              // Lush feeding rootlets bursting around the nutrient pellet
+              r.doneNutrition = true;
+              r.hitNutrients.add(targetSource.id);
+              r.maxAge = Math.min(r.maxAge, r.age + 32);
+              // Continue with inertia + gravity (never aim at another nutrient)
+              const gx = Math.cos(r.angle) * 0.92;
+              const gy = Math.sin(r.angle) * 0.92 + (r.depth === 0 ? 0.28 : 0.16);
+              desiredAngle = Math.atan2(gy, gx);
+              wobbleAmp = 0.06;
+              // Lush feeding rootlets bursting forward under inertia + gravity
               if (roots.length < maxRoots - 4) {
                 for (let f = -1; f <= 1; f++) {
-                  const spread = f === 0 ? (Math.random() - 0.5) * 0.4 : f * (0.6 + Math.random() * 0.4);
-                  roots.push(createRootChain(
+                  const spread = f === 0 ? (Math.random() - 0.5) * 0.2 : f * (0.55 + Math.random() * 0.3);
+                  const rootlet = createRootChain(
                     tip.x, tip.y,
                     r.angle + spread,
                     2.7, 2, 24 + Math.floor(Math.random() * 14)
-                  ));
+                  );
+                  rootlet.doneNutrition = true;
+                  rootlet.hitNutrients.add(targetSource.id);
+                  roots.push(rootlet);
                 }
               }
             }
+          } else if (r.doneNutrition) {
+            // Already pierced 1 nutrient: ONLY inertia + gravity, ignore all other nutrients
+            const inertia = r.depth === 0 ? 0.88 : 0.92;
+            const gravity = r.depth === 0 ? 0.32 : 0.18;
+            const vx = Math.cos(r.angle) * inertia;
+            const vy = Math.sin(r.angle) * inertia + gravity;
+            desiredAngle = Math.atan2(vy, vx);
+            wobbleAmp = 0.06;
           } else {
-            // Normal taproot & lateral roots ALSO feel a strong pull toward nearby nutrients!
-            const pull = getStrongNutrientPull(tip.x, tip.y);
-            const baseGy = r.depth === 0 ? 0.95 : 0.42;
-            const baseDirX = Math.cos(r.angle) * (r.depth === 0 ? 0.35 : 0.65) + pull.fx;
-            const baseDirY = Math.sin(r.angle) * (r.depth === 0 ? 0.35 : 0.65) + baseGy + pull.fy;
-            desiredAngle = Math.atan2(baseDirY, baseDirX);
-            wobbleAmp = r.depth === 0 ? 0.2 : 0.3;
+            // Has not hit any nutrient yet: check if entering one
+            for (const s of sources) {
+              if (s.type === 'nutrient' && Math.hypot(s.x - tip.x, s.y - tip.y) < 22) {
+                r.doneNutrition = true;
+                r.hitNutrients.add(s.id);
+                break;
+              }
+            }
+            if (r.doneNutrition) {
+              const vx = Math.cos(r.angle) * 0.9;
+              const vy = Math.sin(r.angle) * 0.9 + (r.depth === 0 ? 0.3 : 0.18);
+              desiredAngle = Math.atan2(vy, vx);
+              wobbleAmp = 0.06;
+            } else {
+              // Normal taproot & lateral roots aim at the nearest/strongest single nutrient pull
+              const pull = getStrongNutrientPull(tip.x, tip.y, r.hitNutrients);
+              const baseGy = r.depth === 0 ? 0.95 : 0.42;
+              const baseDirX = Math.cos(r.angle) * (r.depth === 0 ? 0.35 : 0.65) + pull.fx;
+              const baseDirY = Math.sin(r.angle) * (r.depth === 0 ? 0.35 : 0.65) + baseGy + pull.fy;
+              desiredAngle = Math.atan2(baseDirY, baseDirX);
+              wobbleAmp = r.depth === 0 ? 0.2 : 0.3;
+            }
           }
 
           // Smooth organic winding curve
@@ -1300,11 +1320,11 @@
       function updatePlayUI() {
         if (isRunning) {
           playIcon.textContent = '⏸';
-          playLabel.textContent = 'Dừng';
+          playLabel.textContent = (window.__hhLang === 'en') ? 'Pause' : 'Dừng';
           btnPlay.className = 'pill-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5';
         } else {
           playIcon.textContent = '▶';
-          playLabel.textContent = 'Mọc rễ';
+          playLabel.textContent = (window.__hhLang === 'en') ? 'Grow roots' : 'Mọc rễ';
           btnPlay.className = 'pill-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5';
         }
       }
@@ -1535,6 +1555,99 @@
         if (rafId) cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(loop);
       });
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const LANG_KEY = 'bai15_lang';
+      const T = {
+        vi: {
+          pageTitle: 'Thí nghiệm mô phỏng hướng hoá',
+          title: 'Thí nghiệm mô phỏng hướng hoá',
+          introDesc: 'Các em hãy thêm <strong class="text-emerald-700">chất dinh dưỡng</strong> và <strong class="text-purple-700">chất độc</strong> để xem phản ứng của cây nhé!',
+          start: 'Bắt đầu',
+          help: 'Hướng dẫn',
+          helpTitle: 'Xem lại hướng dẫn',
+          soundTitle: 'Âm thanh',
+          nutrient: 'Dinh dưỡng',
+          toxin: 'Chất độc',
+          eraseTitle: 'Xoá chất',
+          regrowTitle: 'Mọc lại rễ',
+          clearTitle: 'Xoá đất & trồng lại',
+          play: 'Mọc rễ',
+          pause: 'Dừng',
+          helpDesc: 'Các em hãy thêm <strong class="text-emerald-700">chất dinh dưỡng</strong> và <strong class="text-purple-700">chất độc</strong> vào đất để xem phản ứng của cây nhé!',
+          helpClose: 'Đã hiểu',
+          langBtn: 'VI / EN'
+        },
+        en: {
+          pageTitle: 'Chemotropism Simulation Lab',
+          title: 'Chemotropism Simulation Lab',
+          introDesc: 'Add <strong class="text-emerald-700">nutrients</strong> and <strong class="text-purple-700">toxins</strong> to observe how the plant responds!',
+          start: 'Start',
+          help: 'Guide',
+          helpTitle: 'View guide',
+          soundTitle: 'Sound',
+          nutrient: 'Nutrient',
+          toxin: 'Toxin',
+          eraseTitle: 'Erase chemical',
+          regrowTitle: 'Regrow roots',
+          clearTitle: 'Reset soil & replant',
+          play: 'Grow roots',
+          pause: 'Pause',
+          helpDesc: 'Add <strong class="text-emerald-700">nutrients</strong> and <strong class="text-purple-700">toxins</strong> into the soil to watch the plant react!',
+          helpClose: 'Got it',
+          langBtn: 'EN / VI'
+        }
+      };
+
+      function applyLang(lang) {
+        lang = (lang === 'en') ? 'en' : 'vi';
+        window.__hhLang = lang;
+        try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+        const d = T[lang];
+        document.documentElement.lang = lang;
+        document.title = d.pageTitle;
+        const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const setHtml = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+        setText('intro-title', d.title);
+        setHtml('intro-desc', d.introDesc);
+        setText('btn-start-label', d.start);
+        setText('header-title', d.title);
+        setText('btn-help', d.help);
+        setText('help-title', d.help);
+        setHtml('help-desc', d.helpDesc);
+        setText('help-close', d.helpClose);
+        setText('tool-nutrient-label', d.nutrient);
+        setText('tool-toxin-label', d.toxin);
+        setText('btn-lang', d.langBtn);
+        const btnHelp = document.getElementById('btn-help');
+        if (btnHelp) btnHelp.title = d.helpTitle;
+        const btnSound = document.getElementById('btn-sound');
+        if (btnSound) btnSound.title = d.soundTitle;
+        const btnErase = document.querySelector('[data-tool="erase"]');
+        if (btnErase) btnErase.title = d.eraseTitle;
+        const btnRegrow = document.getElementById('btn-regrow');
+        if (btnRegrow) btnRegrow.title = d.regrowTitle;
+        const btnClear = document.getElementById('btn-clear');
+        if (btnClear) btnClear.title = d.clearTitle;
+        const playIcon = document.getElementById('play-icon');
+        const playLabel = document.getElementById('play-label');
+        if (playIcon && playLabel) {
+          playLabel.textContent = (playIcon.textContent.trim() === '⏸') ? d.pause : d.play;
+        }
+      }
+
+      const btnLang = document.getElementById('btn-lang');
+      if (btnLang) {
+        btnLang.addEventListener('click', () => {
+          applyLang(window.__hhLang === 'en' ? 'vi' : 'en');
+        });
+      }
+      let initial = 'vi';
+      try { initial = localStorage.getItem(LANG_KEY) || 'vi'; } catch (_) {}
+      applyLang(initial);
     })();
   </script>
 </body>
